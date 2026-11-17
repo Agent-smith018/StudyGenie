@@ -158,6 +158,11 @@ public class RegisterActivity extends AppCompatActivity {
                         usersRef.child(uid).setValue(user)
                                 .addOnCompleteListener(saveTask -> {
                                     if (saveTask.isSuccessful()) {
+                                        // Remember successful registration on this device
+                                        getSharedPreferences("login", MODE_PRIVATE)
+                                                .edit()
+                                                .putBoolean("hasRegistered", true)
+                                                .apply();
                                         Toast.makeText(RegisterActivity.this,
                                                 "Registration Successful. Please log in.",
                                                 Toast.LENGTH_SHORT).show();

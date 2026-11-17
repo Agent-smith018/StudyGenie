@@ -99,6 +99,13 @@ public class LoginActivity extends AppCompatActivity {
         auth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful()) {
+                        // Remember that this device has used an account
+                        getSharedPreferences("login", MODE_PRIVATE)
+                                .edit()
+                                .putBoolean("hasRegistered", true)
+                                .apply();
+
+                        // US-04: route to dashboard
                         RoleRouter.routeToDashboard(this, message -> {
                             setLoading(false);
                             Toast.makeText(this, message, Toast.LENGTH_LONG).show();
