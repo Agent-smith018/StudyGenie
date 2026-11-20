@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create New Course"
+            android:textColor="#4F46E5"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enter your course details below"
+            android:textColor="#64748B"
+            android:textSize="14sp"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Course Name"
+            android:textStyle="bold"
+            android:textColor="#334155" />
+
+        <EditText
+            android:id="@+id/edtCourseName"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="8dp"
+            android:padding="16dp"
+            android:hint="Course Name"
+            android:inputType="textCapSentences"
+            android:singleLine="true"
+            android:background="@drawable/edittext_background"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Course Description"
+            android:textStyle="bold"
+            android:textColor="#334155" />
+
+        <EditText
+            android:id="@+id/edtCourseDescription"
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:gravity="top"
+            android:layout_marginTop="8dp"
+            android:padding="16dp"
+            android:hint="Course Description"
+            android:inputType="textCapSentences"
+            android:singleLine="true"
+            android:background="@drawable/edittext_background"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Category"
+            android:textStyle="bold"
+            android:textColor="#334155" />
+
+        <EditText
+            android:id="@+id/edtCourseCategory"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:padding="16dp"
+            android:hint="Category"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/edittext_background"
+            android:layout_marginBottom="20dp"/>
+
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Course Level"
+            android:textColor="#111827"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spinnerLevel"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
+            android:background="@drawable/edittext_background" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Price"
+            android:textColor="#111827"
+            android:textStyle="bold"/>
+
+        <EditText
+            android:id="@+id/edtCoursePrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="0.00"
+            android:inputType="numberDecimal"
+            android:background="@drawable/edittext_background"
+            android:padding="14dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="28dp"/>
+
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Course Content Link"
+            android:textColor="#111827"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/edtCourseContentUrl"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="https://example.com/course"
+            android:inputType="textUri"
+            android:background="@drawable/edittext_background"
+            android:padding="14dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="28dp" />
+
+
+        <Button
+            android:id="@+id/btnCreateCourse"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Create Course"
+            android:textAllCaps="false"
+            android:backgroundTint="#4F46E5"
+            android:textColor="#FFFFFF"/>
+
+
+    </LinearLayout>
+
+</ScrollView>

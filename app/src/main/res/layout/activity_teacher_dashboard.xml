@@ -40,5 +40,17 @@
             android:textColor="#334155"
             android:textSize="16sp"
             tools:text="Logged in as teacher@test.com" />
+
+        <Button
+            android:id="@+id/btnCreateCourse"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="32dp"
+            android:backgroundTint="#4f46e5"
+            android:text="Create Course"
+            android:textAllCaps="false"
+            android:textSize="16dp"
+            android:textStyle="bold"/>
+
     </LinearLayout>
 </LinearLayout>

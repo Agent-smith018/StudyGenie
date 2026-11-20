@@ -1,8 +1,10 @@
 package com.example.studygenie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -19,6 +21,7 @@ import com.google.firebase.auth.FirebaseUser;
  */
 public class TeacherDashboardActivity extends AppCompatActivity {
 
+    Button btnCreateCourse;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -36,6 +39,12 @@ public class TeacherDashboardActivity extends AppCompatActivity {
 
         TextView txtWelcome = findViewById(R.id.txtTeacherWelcome);
         txtWelcome.setText("Logged in as " + user.getEmail());
+
+        btnCreateCourse = findViewById(R.id.btnCreateCourse);
+
+        btnCreateCourse.setOnClickListener(v -> {
+            startActivity(new Intent(this, CreateCourseActivity.class));
+        });
     }
 
     @Override
