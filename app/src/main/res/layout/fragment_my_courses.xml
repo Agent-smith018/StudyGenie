@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- US-06 placeholder. US-08 adds the RecyclerView of the teacher's courses. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="32dp">
+
+    <ImageView
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:contentDescription="Courses"
+        android:src="@drawable/ic_courses"
+        android:tint="#A5B4FC" />
+
+    <TextView
+        android:id="@+id/txtMyCoursesEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="No courses yet"
+        android:textColor="#334155"
+        android:textSize="20sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:text="Tap &quot;Add course&quot; to create your first course."
+        android:textColor="#64748B"
+        android:textSize="15sp" />
+</LinearLayout>
