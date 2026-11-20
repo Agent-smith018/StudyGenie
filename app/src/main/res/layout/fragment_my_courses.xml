@@ -1,35 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- US-06 placeholder. US-08 adds the RecyclerView of the teacher's courses. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="32dp">
+    android:layout_height="match_parent">
 
-    <ImageView
-        android:layout_width="72dp"
-        android:layout_height="72dp"
-        android:contentDescription="Courses"
-        android:src="@drawable/ic_courses"
-        android:tint="#A5B4FC" />
+    <!-- US-08: list of this teacher's courses -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerMyCourses"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="16dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="96dp"
+        android:visibility="gone"
+        tools:listitem="@layout/item_teacher_course" />
 
-    <TextView
-        android:id="@+id/txtMyCoursesEmpty"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="No courses yet"
-        android:textColor="#334155"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+    <!-- Shown when the teacher has no courses -->
+    <LinearLayout
+        android:id="@+id/layoutMyCoursesEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         android:gravity="center"
-        android:text="Tap &quot;Add course&quot; to create your first course."
-        android:textColor="#64748B"
-        android:textSize="15sp" />
-</LinearLayout>
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:contentDescription="Courses"
+            android:src="@drawable/ic_courses"
+            android:tint="#A5B4FC" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="No courses yet"
+            android:textColor="#334155"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Tap &quot;Add course&quot; to create your first course."
+            android:textColor="#64748B"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/progressMyCourses"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="#4F46E5" />
+</FrameLayout>
