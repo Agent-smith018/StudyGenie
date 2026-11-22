@@ -8,6 +8,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -26,6 +27,7 @@ import java.util.List;
 /**
  * US-06: "My Courses" tab of the Teacher dashboard.
  * US-08: Live list of this teacher's courses from courses/ (teacherId == my uid).
+ * US-10: Delete a course after confirmation.
  */
 public class MyCoursesFragment extends Fragment
         implements TeacherCourseAdapter.OnCourseActionListener {
@@ -121,10 +123,43 @@ public class MyCoursesFragment extends Fragment
         Toast.makeText(requireContext(), "Edit comes in US-09", Toast.LENGTH_SHORT).show();
     }
 
-    // Delete is US-10
+    // US-10: ask first, then delete
     @Override
     public void onDelete(Course course) {
-        Toast.makeText(requireContext(), "Delete comes in US-10", Toast.LENGTH_SHORT).show();
+        new AlertDialog.Builder(requireContext())
+                .setTitle("Delete course")
+                .setMessage("Delete \"" + course.getTitle() + "\"? Students will no longer see it. "
+                        + "This can't be undone.")
+                .setPositiveButton("Delete", (dialog, which) -> deleteCourse(course))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    // US-10: remove courses/<courseId> from Firebase
+    private void deleteCourse(Course course) {
+        if (course.getCourseId() == null) {
+            return;
+        }
+
+        FirebaseDatabase.getInstance()
+                .getReference("courses")
+                .child(course.getCourseId())
+                .removeValue()
+                .addOnCompleteListener(task -> {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (task.isSuccessful()) {
+                        // The live listener removes the card by itself
+                        Toast.makeText(requireContext(), "Course deleted", Toast.LENGTH_SHORT).show();
+                    } else {
+                        String message = task.getException() != null
+                                ? task.getException().getMessage()
+                                : "Unknown error";
+                        Toast.makeText(requireContext(), "Could not delete: " + message,
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
     }
 
     @Override
