@@ -37,6 +37,12 @@ public class CreateCourseActivity extends AppCompatActivity {
     DatabaseReference database;
     FirebaseUser user;
 
+    private String courseId;
+    private boolean isEditing = false;
+    private Long originalCreatedAt;
+
+    private String originalTeacherName;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -52,6 +58,7 @@ public class CreateCourseActivity extends AppCompatActivity {
         spinnerLevel = findViewById(R.id.spinnerLevel);
 
         btnCreateCourse = findViewById(R.id.btnCreateCourse);
+        btnCreateCourse.setOnClickListener(v -> createCourse());
 
         database = FirebaseDatabase.getInstance().getReference();
         user = FirebaseAuth.getInstance().getCurrentUser();
@@ -68,10 +75,77 @@ public class CreateCourseActivity extends AppCompatActivity {
         spinnerLevel.setAdapter(adapter);
 
 
-        btnCreateCourse.setOnClickListener(v -> createCourse());
+        // Edit course
+        // create course change into Update Course
+        courseId = getIntent().getStringExtra(Course.EXTRA_COURSE_ID);
+        if (courseId != null && !courseId.isEmpty()) {
+            isEditing = true;
+            btnCreateCourse.setText("Update Course");
+            btnCreateCourse.setEnabled(false);
+            loadCourse();
+        }
+
+
+
     }
 
 
+    // Load the course from the database and populate the form
+    private void loadCourse() {
+        DatabaseReference courseRef = database.child("courses").child(courseId);
+        courseRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(DataSnapshot snapshot) {
+                if(!snapshot.exists()) {
+                    Toast.makeText(CreateCourseActivity.this, "Course not found", Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+
+                String teacherId = snapshot.child("teacherId").getValue(String.class);
+                originalTeacherName = snapshot.child("teacherName").getValue(String.class);
+
+                if(user == null || !user.getUid().equals(teacherId)) {
+                    Toast.makeText(CreateCourseActivity.this, "You are not authorized to edit this course", Toast.LENGTH_SHORT).show();
+                    finish();
+                    return;
+                }
+
+                edtCourseName.setText(snapshot.child("title").getValue(String.class));
+                edtCourseDescription.setText(snapshot.child("description").getValue(String.class));
+                edtCourseCategory.setText(snapshot.child("category").getValue(String.class));
+                edtCourseContentUrl.setText(snapshot.child("contentUrl").getValue(String.class));
+
+                Double price = snapshot.child("priceCad").getValue(Double.class);
+
+                if(price != null) {
+                    editCoursePrice.setText(String.valueOf(price));
+                }
+
+                String level = snapshot.child("level").getValue(String.class);
+                if (level != null) {
+                    int spinnerPosition = ((ArrayAdapter<String>) spinnerLevel.getAdapter()).getPosition(level);
+                    if (spinnerPosition >= 0) {
+                        spinnerLevel.setSelection(spinnerPosition);
+                    }
+
+                }
+
+                originalCreatedAt = snapshot.child("createdAt").getValue(Long.class);
+                btnCreateCourse.setEnabled(true);
+
+            }
+
+            @Override
+            public void onCancelled(com.google.firebase.database.DatabaseError error) {
+
+                Toast.makeText(CreateCourseActivity.this, "Failed to load course: " + error.getMessage(), Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+        });
+
+    }
     private void createCourse() {
 
         String courseName = edtCourseName.getText().toString().trim();
@@ -201,31 +275,57 @@ public class CreateCourseActivity extends AppCompatActivity {
                 }
 
                 //Create unique courser ID
-                DatabaseReference courseRef = database.child("courses").push();
+                DatabaseReference courseRef ;
+                if(isEditing) {
+                    //Update the existing course
+                    courseRef = database.child("courses").child(courseId);
 
-                String courseId = courseRef.getKey();
-
-
-                if (courseId == null) {
-                    btnCreateCourse.setEnabled(true);
-                    Toast.makeText(CreateCourseActivity.this, "Failed to create course", Toast.LENGTH_SHORT).show();
-                    return;
-
+                    if (originalCreatedAt == null) {
+                        btnCreateCourse.setEnabled(true);
+                        Toast.makeText(CreateCourseActivity.this, "Original course date is missing. Cannot update.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                }else {
+                    //Create a new course
+                    courseRef = database.child("courses").push();
+                    if (courseRef.getKey() == null) {
+                        btnCreateCourse.setEnabled(true);
+                        Toast.makeText(CreateCourseActivity.this, "Failed to create course", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
                 }
+
+
+
+
 
                 //Prepare course information
 
                 Map<String, Object> courseInfo = new HashMap<>();
 
                 courseInfo.put("teacherId", user.getUid());
-                courseInfo.put("teacherName", teacherName != null ? teacherName : "");
+                if(isEditing){
+                    //Preserve the original teacher name
+                    courseInfo.put("teacherName",originalTeacherName != null ? originalTeacherName : "");
+                }else {
+                    courseInfo.put("teacherName", teacherName != null ? teacherName : "");
+                }
+
                 courseInfo.put("title", title);
                 courseInfo.put("description", description);
                 courseInfo.put("category", category);
                 courseInfo.put("level", level);
                 courseInfo.put("priceCad", price);
                 courseInfo.put("contentUrl", contentUrl);
-                courseInfo.put("createdAt", ServerValue.TIMESTAMP);
+
+                if(isEditing){
+                    // Keep the original creation date
+                    courseInfo.put("createdAt", originalCreatedAt);
+                }else {
+                    // Set the current timestamp as the creation date
+                    courseInfo.put("createdAt", ServerValue.TIMESTAMP);
+                }
+
 
                 //Save course information to database
 
@@ -235,13 +335,19 @@ public class CreateCourseActivity extends AppCompatActivity {
                             btnCreateCourse.setEnabled(true);
 
                             if (task.isSuccessful()) {
-                                Toast.makeText(CreateCourseActivity.this, "Course created successfully", Toast.LENGTH_SHORT).show();
+                                if (isEditing) {
+                                    Toast.makeText(CreateCourseActivity.this, "Course updated successfully", Toast.LENGTH_SHORT).show();
+
+                                }else{
+                                    Toast.makeText(CreateCourseActivity.this, "Course created successfully", Toast.LENGTH_SHORT).show();
+
+                                }
                                 finish();
                             } else {
                                 String message = task.getException() != null ?
                                         task.getException().getMessage() : "Unknown error";
 
-                                Toast.makeText(CreateCourseActivity.this, "Failed to create course: " + message, Toast.LENGTH_SHORT).show();
+                                Toast.makeText(CreateCourseActivity.this, "Failed to save course: " + message, Toast.LENGTH_SHORT).show();
                             }
                         });
             }

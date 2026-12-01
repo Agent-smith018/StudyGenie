@@ -1,5 +1,6 @@
 package com.example.studygenie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -120,7 +121,9 @@ public class MyCoursesFragment extends Fragment
     //   startActivity(intent);
     @Override
     public void onEdit(Course course) {
-        Toast.makeText(requireContext(), "Edit comes in US-09", Toast.LENGTH_SHORT).show();
+       Intent intent = new Intent(requireContext(), CreateCourseActivity.class);
+       intent.putExtra(Course.EXTRA_COURSE_ID, course.getCourseId());
+       startActivity(intent);
     }
 
     // US-10: ask first, then delete
