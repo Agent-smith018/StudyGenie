@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -8,37 +9,47 @@
     android:orientation="vertical"
     tools:context=".TeacherDashboardActivity">
 
+    <!-- Top bar with the US-05 "Log out" menu -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarTeacher"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="#4F46E5"
         android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
-        android:title="Teacher Dashboard"
-        android:titleTextColor="#FFFFFF" />
+        app:title="My Courses"
+        app:titleTextColor="#FFFFFF" />
 
-    <LinearLayout
+    <!-- Fragments load here; the Add course button floats on top -->
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="30dp">
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
+        <FrameLayout
+            android:id="@+id/teacherFragmentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/fabAddCourse"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Welcome, Teacher!"
-            android:textColor="#4F46E5"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:layout_gravity="bottom|end"
+            android:layout_margin="20dp"
+            android:backgroundTint="#4F46E5"
+            android:text="Add course"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            app:icon="@drawable/ic_add"
+            app:iconTint="#FFFFFF" />
+    </FrameLayout>
 
-        <TextView
-            android:id="@+id/txtTeacherWelcome"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="#334155"
-            android:textSize="16sp"
-            tools:text="Logged in as teacher@test.com" />
-    </LinearLayout>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavTeacher"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_teacher_bottom_nav" />
+
 </LinearLayout>
