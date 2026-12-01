@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="#F0FDF4"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
@@ -14,31 +15,23 @@
         android:layout_height="?attr/actionBarSize"
         android:background="#059669"
         android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
-        android:title="Student Home"
+        android:title="Browse"
         android:titleTextColor="#FFFFFF" />
 
-    <LinearLayout
+    <FrameLayout
+        android:id="@+id/studentFragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="30dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Welcome, Student!"
-            android:textColor="#059669"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavStudent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#FFFFFF"
+        app:itemIconTint="#059669"
+        app:itemTextColor="#059669"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_student_bottom_nav" />
 
-        <TextView
-            android:id="@+id/txtStudentWelcome"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:textColor="#334155"
-            android:textSize="16sp"
-            tools:text="Logged in as student@test.com" />
-    </LinearLayout>
 </LinearLayout>

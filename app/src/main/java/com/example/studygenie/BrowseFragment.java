@@ -1,0 +1,25 @@
+package com.example.studygenie;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.fragment.app.Fragment;
+
+public class BrowseFragment extends Fragment {
+
+    public BrowseFragment() {
+
+    }
+
+    @Override
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_browse, container, false);
+
+        // Initialize and configure views here
+
+        return view;
+    }
+
+}
