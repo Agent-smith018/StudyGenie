@@ -44,8 +44,13 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
 
+    // Stripe Android SDK
+    implementation("com.stripe:stripe-android:24.0.0")
+
     // Testing dependencies
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
+
 }

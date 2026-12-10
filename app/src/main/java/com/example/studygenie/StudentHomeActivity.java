@@ -14,6 +14,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.stripe.android.PaymentConfiguration;
 
 /**
  * US-04: Student lands here after login.
@@ -59,6 +60,10 @@ public class StudentHomeActivity extends AppCompatActivity {
             bottomNav.setSelectedItemId(savedTab);
         }
 
+        PaymentConfiguration.init(
+                getApplicationContext(),
+                StripeConfig.PUBLISHABLE_KEY
+        );
     }
 
     private void showTab(@IdRes int itemId, boolean loadFragment) {
