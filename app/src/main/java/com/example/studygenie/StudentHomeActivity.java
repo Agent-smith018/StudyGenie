@@ -39,6 +39,12 @@ public class StudentHomeActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_student_home);
+        //Stripe initialization
+
+        PaymentConfiguration.init(
+                getApplicationContext(),
+                StripeConfig.PUBLISHABLE_KEY
+        );
 
         MaterialToolbar toolbar = findViewById(R.id.toolbarStudent);
         setSupportActionBar(toolbar);
@@ -60,10 +66,7 @@ public class StudentHomeActivity extends AppCompatActivity {
             bottomNav.setSelectedItemId(savedTab);
         }
 
-        PaymentConfiguration.init(
-                getApplicationContext(),
-                StripeConfig.PUBLISHABLE_KEY
-        );
+
     }
 
     private void showTab(@IdRes int itemId, boolean loadFragment) {

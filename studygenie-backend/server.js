@@ -5,8 +5,13 @@ const express = require("express");
 const Stripe = require("stripe");
 const cors = require("cors");
 
+if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error("STRIPE_SECRET_KEY is missing from environment variables");
+}
+
 const app = express();
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
 
 app.use(cors());
 app.use(express.json());
@@ -18,6 +23,7 @@ app.get("/", (req, res) => {
 
 // Create Stripe PaymentIntent
 app.post("/create-payment-intent", async (req, res) => {
+
     try {
         // Fixed test amount: CAD $10.00
         const paymentIntent = await stripe.paymentIntents.create({
