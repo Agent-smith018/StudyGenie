@@ -78,12 +78,32 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Total"
-                android:textColor="#64748B"
-                android:textSize="13sp" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Total"
+                    android:textColor="#64748B"
+                    android:textSize="13sp" />
+
+                <!-- US-17: tap to change currency -->
+                <TextView
+                    android:id="@+id/txtCartCurrency"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="4dp"
+                    android:textColor="#059669"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="CAD ▾" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/txtCartTotal"
@@ -93,6 +113,16 @@
                 android:textSize="24sp"
                 android:textStyle="bold"
                 tools:text="$59.98" />
+
+            <!-- US-17: payment is always in CAD -->
+            <TextView
+                android:id="@+id/txtChargedInCad"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:visibility="gone"
+                tools:text="You will be charged $59.98 (CAD)" />
         </LinearLayout>
 
         <Button

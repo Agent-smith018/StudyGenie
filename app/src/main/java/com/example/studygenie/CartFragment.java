@@ -1,9 +1,3 @@
-
-
-
-
-
-
 package com.example.studygenie;
 
 import android.os.Bundle;
@@ -28,21 +22,20 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * US-15: Student's cart from carts/<uid>. Live list, remove items, total,
  * empty message, and a Checkout button that opens Smit's Stripe screen (US-16).
+ * US-17: Prices and total shown in the chosen currency (payment stays in CAD).
  */
 public class CartFragment extends Fragment implements CartAdapter.OnRemoveListener {
 
     private RecyclerView recyclerCart;
     private LinearLayout layoutEmpty, layoutCheckout;
     private ProgressBar progressCart;
-    private TextView txtTotal;
+    private TextView txtTotal, txtCurrency, txtChargedInCad;
     private Button btnCheckout;
     private CartAdapter adapter;
 
@@ -50,7 +43,6 @@ public class CartFragment extends Fragment implements CartAdapter.OnRemoveListen
     private ValueEventListener cartListener;
 
     private double total = 0;
-    private final NumberFormat priceFormat = NumberFormat.getCurrencyInstance(Locale.CANADA);
 
     public CartFragment() {
         super(R.layout.fragment_cart);
@@ -66,12 +58,23 @@ public class CartFragment extends Fragment implements CartAdapter.OnRemoveListen
         progressCart = view.findViewById(R.id.progressCart);
         txtTotal = view.findViewById(R.id.txtCartTotal);
         btnCheckout = view.findViewById(R.id.btnCheckout);
+        txtCurrency = view.findViewById(R.id.txtCartCurrency);
+        txtChargedInCad = view.findViewById(R.id.txtChargedInCad);
 
         adapter = new CartAdapter(this);
         recyclerCart.setLayoutManager(new LinearLayoutManager(requireContext()));
         recyclerCart.setAdapter(adapter);
 
         btnCheckout.setOnClickListener(v -> checkout());
+
+        // US-17: currency picker, and load today's rates in the background
+        txtCurrency.setOnClickListener(v ->
+                CurrencyHelper.showPicker(requireContext(), this::refreshPrices));
+        CurrencyHelper.loadRates(success -> {
+            if (isAdded()) {
+                refreshPrices();
+            }
+        });
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) {
@@ -120,7 +123,21 @@ public class CartFragment extends Fragment implements CartAdapter.OnRemoveListen
         recyclerCart.setVisibility(empty ? View.GONE : View.VISIBLE);
         layoutCheckout.setVisibility(empty ? View.GONE : View.VISIBLE);
 
-        txtTotal.setText(priceFormat.format(total));
+        refreshPrices();
+    }
+
+    // US-17: redraw item prices and the total in the chosen currency
+    private void refreshPrices() {
+        String code = CurrencyHelper.getSelected(requireContext());
+        txtCurrency.setText(code + " \u25BE");
+        txtTotal.setText(CurrencyHelper.format(requireContext(), total));
+        adapter.notifyDataSetChanged();
+
+        // Stripe charges in CAD, so say so when another currency is shown
+        boolean showingOther = !"CAD".equals(code) && CurrencyHelper.hasRates();
+        txtChargedInCad.setVisibility(showingOther ? View.VISIBLE : View.GONE);
+        txtChargedInCad.setText("You will be charged "
+                + CurrencyHelper.formatCad(total) + " (CAD)");
     }
 
     @Override
@@ -146,7 +163,7 @@ public class CartFragment extends Fragment implements CartAdapter.OnRemoveListen
     //   startActivity(intent);
     private void checkout() {
         Toast.makeText(requireContext(),
-                "Checkout (" + priceFormat.format(total) + ") comes in US-16",
+                "Checkout (" + CurrencyHelper.formatCad(total) + ") comes in US-16",
                 Toast.LENGTH_SHORT).show();
     }
 

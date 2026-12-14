@@ -147,15 +147,35 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <TextView
-            android:id="@+id/txtDetailsPrice"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#059669"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            tools:text="$29.99" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtDetailsPrice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#059669"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                tools:text="$29.99" />
+
+            <!-- US-17: tap to change currency -->
+            <TextView
+                android:id="@+id/txtDetailsCurrency"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:background="?attr/selectableItemBackground"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:textColor="#64748B"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="CAD ▾" />
+        </LinearLayout>
 
         <Button
             android:id="@+id/btnAddToCart"

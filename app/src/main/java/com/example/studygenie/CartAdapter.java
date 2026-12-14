@@ -1,6 +1,3 @@
-
-
-
 package com.example.studygenie;
 
 import android.view.LayoutInflater;
@@ -12,13 +9,12 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * US-15: Shows the items in the student's cart with a Remove button.
+ * US-17: Prices shown in the chosen currency.
  */
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
 
@@ -28,7 +24,6 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
 
     private final List<CartItem> items = new ArrayList<>();
     private final OnRemoveListener listener;
-    private final NumberFormat priceFormat = NumberFormat.getCurrencyInstance(Locale.CANADA);
 
     public CartAdapter(OnRemoveListener listener) {
         this.listener = listener;
@@ -56,7 +51,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
         holder.txtTeacher.setText("by " + (item.getTeacherName() != null ? item.getTeacherName() : "Unknown"));
         holder.txtPrice.setText(item.getPriceCad() == 0
                 ? "Free"
-                : priceFormat.format(item.getPriceCad()));
+                : CurrencyHelper.format(holder.itemView.getContext(), item.getPriceCad()));
 
         holder.btnRemove.setOnClickListener(v -> listener.onRemove(item));
     }

@@ -1,10 +1,3 @@
-
-
-
-
-
-
-
 package com.example.studygenie;
 
 import android.os.Bundle;
@@ -24,11 +17,8 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ValueEventListener;
-
-import java.text.NumberFormat;
-import java.util.Locale;
 import com.google.firebase.database.ServerValue;
+import com.google.firebase.database.ValueEventListener;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,11 +26,13 @@ import java.util.Map;
 /**
  * US-14: Student opens a course to see its full details and add it to the cart.
  * Shows "Already purchased" if the student is enrolled (enrollments/<uid>/<courseId>).
+ * US-15: "Add to cart" saves the course to carts/<uid>/<courseId>.
+ * US-17: Price shown in the chosen currency (Frankfurter API).
  */
 public class CourseDetailsActivity extends AppCompatActivity {
 
     private TextView txtTitle, txtTeacher, txtCategory, txtLevel, txtDescription, txtPrice;
-    private TextView txtAlreadyPurchased;
+    private TextView txtAlreadyPurchased, txtCurrency;
     private Button btnAddToCart;
     private ProgressBar progressDetails;
     private View layoutContent;
@@ -50,8 +42,6 @@ public class CourseDetailsActivity extends AppCompatActivity {
 
     private DatabaseReference courseRef;
     private ValueEventListener courseListener;
-
-    private final NumberFormat priceFormat = NumberFormat.getCurrencyInstance(Locale.CANADA);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -72,6 +62,7 @@ public class CourseDetailsActivity extends AppCompatActivity {
         txtDescription = findViewById(R.id.txtDetailsDescription);
         txtPrice = findViewById(R.id.txtDetailsPrice);
         txtAlreadyPurchased = findViewById(R.id.txtAlreadyPurchased);
+        txtCurrency = findViewById(R.id.txtDetailsCurrency);
         btnAddToCart = findViewById(R.id.btnAddToCart);
         progressDetails = findViewById(R.id.progressDetails);
         layoutContent = findViewById(R.id.layoutDetailsContent);
@@ -84,6 +75,10 @@ public class CourseDetailsActivity extends AppCompatActivity {
         }
 
         btnAddToCart.setOnClickListener(v -> addToCart());
+
+        // US-17: currency picker, and load today's rates in the background
+        txtCurrency.setOnClickListener(v -> CurrencyHelper.showPicker(this, this::showPrice));
+        CurrencyHelper.loadRates(success -> showPrice());
 
         loadCourse();
         checkIfPurchased();
@@ -129,7 +124,18 @@ public class CourseDetailsActivity extends AppCompatActivity {
         txtCategory.setText(valueOr(c.getCategory(), "-"));
         txtLevel.setText(valueOr(c.getLevel(), "-"));
         txtDescription.setText(valueOr(c.getDescription(), "No description"));
-        txtPrice.setText(c.getPriceCad() == 0 ? "Free" : priceFormat.format(c.getPriceCad()));
+        showPrice();
+    }
+
+    // US-17: price in the chosen currency (falls back to CAD if offline)
+    private void showPrice() {
+        txtCurrency.setText(CurrencyHelper.getSelected(this) + " \u25BE");
+        if (course == null) {
+            return;
+        }
+        txtPrice.setText(course.getPriceCad() == 0
+                ? "Free"
+                : CurrencyHelper.format(this, course.getPriceCad()));
     }
 
     // "Already purchased" if enrollments/<uid>/<courseId> exists (written by Smit's US-18)
@@ -161,7 +167,6 @@ public class CourseDetailsActivity extends AppCompatActivity {
         btnAddToCart.setVisibility(purchased ? View.GONE : View.VISIBLE);
     }
 
-    // US-15 saves the course to carts/<uid>
     // US-15: save to carts/<uid>/<courseId> (courseId as key = no duplicates)
     private void addToCart() {
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
