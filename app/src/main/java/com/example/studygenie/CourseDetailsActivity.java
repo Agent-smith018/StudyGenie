@@ -28,6 +28,10 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.text.NumberFormat;
 import java.util.Locale;
+import com.google.firebase.database.ServerValue;
+
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * US-14: Student opens a course to see its full details and add it to the cart.
@@ -158,8 +162,51 @@ public class CourseDetailsActivity extends AppCompatActivity {
     }
 
     // US-15 saves the course to carts/<uid>
+    // US-15: save to carts/<uid>/<courseId> (courseId as key = no duplicates)
     private void addToCart() {
-        Toast.makeText(this, "Cart comes in US-15", Toast.LENGTH_SHORT).show();
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null || course == null) {
+            return;
+        }
+
+        DatabaseReference itemRef = FirebaseDatabase.getInstance()
+                .getReference("carts")
+                .child(user.getUid())
+                .child(courseId);
+
+        btnAddToCart.setEnabled(false);
+
+        itemRef.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    btnAddToCart.setEnabled(true);
+                    Toast.makeText(CourseDetailsActivity.this,
+                            "Already in your cart", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                Map<String, Object> item = new HashMap<>();
+                item.put("title", course.getTitle());
+                item.put("teacherName", course.getTeacherName() != null ? course.getTeacherName() : "");
+                item.put("priceCad", course.getPriceCad());
+                item.put("addedAt", ServerValue.TIMESTAMP);
+
+                itemRef.setValue(item).addOnCompleteListener(task -> {
+                    btnAddToCart.setEnabled(true);
+                    Toast.makeText(CourseDetailsActivity.this,
+                            task.isSuccessful() ? "Added to cart" : "Could not add to cart",
+                            Toast.LENGTH_SHORT).show();
+                });
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                btnAddToCart.setEnabled(true);
+                Toast.makeText(CourseDetailsActivity.this,
+                        "Could not add to cart: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private static String valueOr(String text, String fallback) {
