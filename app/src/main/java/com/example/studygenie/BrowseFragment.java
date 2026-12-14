@@ -1,11 +1,6 @@
-
-
-
-
-
-
 package com.example.studygenie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -30,6 +25,7 @@ import java.util.List;
 /**
  * US-12: Student browses ALL courses. The list is live, so a course a
  * Teacher adds appears without restarting the app.
+ * US-14: Tapping a course opens CourseDetailsActivity.
  */
 public class BrowseFragment extends Fragment
         implements StudentCourseAdapter.OnCourseClickListener {
@@ -105,10 +101,12 @@ public class BrowseFragment extends Fragment
         recyclerBrowse.setVisibility(empty ? View.GONE : View.VISIBLE);
     }
 
-    // US-14 will open the details screen here
+    // US-14: open the course details screen
     @Override
     public void onCourseClick(Course course) {
-        Toast.makeText(requireContext(), "Details come in US-14", Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(requireContext(), CourseDetailsActivity.class);
+        intent.putExtra(Course.EXTRA_COURSE_ID, course.getCourseId());
+        startActivity(intent);
     }
 
     @Override
