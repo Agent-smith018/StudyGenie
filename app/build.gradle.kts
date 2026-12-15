@@ -44,6 +44,12 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
 
+    // Firebase AI Logic (Gemini) + App Check
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-appcheck-debug")
+    implementation("com.google.guava:guava:31.0.1-android")
+    implementation("org.reactivestreams:reactive-streams:1.0.4")
+
     // Testing dependencies
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

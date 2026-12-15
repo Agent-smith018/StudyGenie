@@ -189,14 +189,33 @@
             android:textColor="#FFFFFF"
             android:visibility="gone" />
 
-        <TextView
-            android:id="@+id/txtAlreadyPurchased"
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Already purchased"
-            android:textColor="#059669"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtAlreadyPurchased"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Already purchased"
+                android:textColor="#059669"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <!-- US-29 -->
+            <Button
+                android:id="@+id/btnStudyWithAi"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="#4F46E5"
+                android:text="Study with AI"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:visibility="gone" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>
