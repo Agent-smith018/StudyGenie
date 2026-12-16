@@ -14,11 +14,15 @@ import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
+import com.google.android.material.badge.BadgeDrawable;
+import com.stripe.android.PaymentConfiguration;
 
 /**
  * US-04: Student lands here after login.
@@ -48,6 +52,12 @@ public class StudentHomeActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_student_home);
+        //Stripe initialization
+
+        PaymentConfiguration.init(
+                getApplicationContext(),
+                StripeConfig.PUBLISHABLE_KEY
+        );
 
         MaterialToolbar toolbar = findViewById(R.id.toolbarStudent);
         setSupportActionBar(toolbar);
@@ -69,7 +79,7 @@ public class StudentHomeActivity extends AppCompatActivity {
             bottomNav.setSelectedItemId(savedTab);
         }
 
-        // US-15: keep the Cart badge up to date
+// US-15: keep the Cart badge up to date
         listenToCartCount(user.getUid());
     }
 

@@ -1,12 +1,24 @@
 package com.example.studygenie;
 
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -47,6 +59,8 @@ public class CartFragment extends Fragment implements CartAdapter.OnRemoveListen
     public CartFragment() {
         super(R.layout.fragment_cart);
     }
+
+
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
@@ -156,15 +170,18 @@ public class CartFragment extends Fragment implements CartAdapter.OnRemoveListen
                 });
     }
 
-    // Smit's US-16 checkout screen opens here with the total.
-    // When his screen exists, replace the Toast with something like:
-    //   Intent intent = new Intent(requireContext(), CheckoutActivity.class);
-    //   intent.putExtra("totalCad", total);
-    //   startActivity(intent);
+
     private void checkout() {
-        Toast.makeText(requireContext(),
-                "Checkout (" + CurrencyHelper.formatCad(total) + ") comes in US-16",
-                Toast.LENGTH_SHORT).show();
+        if (total <= 0) {
+            Toast.makeText(requireContext(),
+                    "Your cart is empty",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Intent intent = new Intent(requireContext(), Checkout.class);
+        intent.putExtra("totalCad", total);
+        startActivity(intent);
     }
 
     @Override

@@ -136,4 +136,5 @@
             android:textAllCaps="false"
             android:textColor="#FFFFFF" />
     </LinearLayout>
+
 </LinearLayout>
