@@ -1,5 +1,6 @@
 package com.example.studygenie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -28,12 +29,14 @@ import java.util.Map;
  * Shows "Already purchased" if the student is enrolled (enrollments/<uid>/<courseId>).
  * US-15: "Add to cart" saves the course to carts/<uid>/<courseId>.
  * US-17: Price shown in the chosen currency (Frankfurter API).
+ * US-29: "Study with AI" button for purchased courses.
  */
 public class CourseDetailsActivity extends AppCompatActivity {
 
     private TextView txtTitle, txtTeacher, txtCategory, txtLevel, txtDescription, txtPrice;
     private TextView txtAlreadyPurchased, txtCurrency;
     private Button btnAddToCart;
+    private Button btnStudyWithAi; // US-29
     private ProgressBar progressDetails;
     private View layoutContent;
 
@@ -75,6 +78,14 @@ public class CourseDetailsActivity extends AppCompatActivity {
         }
 
         btnAddToCart.setOnClickListener(v -> addToCart());
+
+        // US-29: open the AI study screen for a purchased course
+        btnStudyWithAi = findViewById(R.id.btnStudyWithAi);
+        btnStudyWithAi.setOnClickListener(v -> {
+            Intent intent = new Intent(this, StudyTopicsActivity.class);
+            intent.putExtra(Course.EXTRA_COURSE_ID, courseId);
+            startActivity(intent);
+        });
 
         // US-17: currency picker, and load today's rates in the background
         txtCurrency.setOnClickListener(v -> CurrencyHelper.showPicker(this, this::showPrice));
@@ -164,6 +175,7 @@ public class CourseDetailsActivity extends AppCompatActivity {
 
     private void setPurchased(boolean purchased) {
         txtAlreadyPurchased.setVisibility(purchased ? View.VISIBLE : View.GONE);
+        btnStudyWithAi.setVisibility(purchased ? View.VISIBLE : View.GONE); // US-29
         btnAddToCart.setVisibility(purchased ? View.GONE : View.VISIBLE);
     }
 
