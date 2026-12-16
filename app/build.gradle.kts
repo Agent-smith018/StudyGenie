@@ -44,8 +44,22 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
 
+    // US-16 (Smit): Stripe Android SDK
+    implementation("com.stripe:stripe-android:24.0.0")
+
+    // US-29: Firebase AI Logic (Gemini) + App Check
+    implementation("com.google.firebase:firebase-ai")
+    implementation("com.google.firebase:firebase-appcheck-debug")
+    implementation("com.google.guava:guava:31.0.1-android")
+    implementation("org.reactivestreams:reactive-streams:1.0.4")
+
+    // US-30: run the ML model on the phone (LiteRT = new name of TensorFlow Lite)
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+
     // Testing dependencies
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+
+
 }

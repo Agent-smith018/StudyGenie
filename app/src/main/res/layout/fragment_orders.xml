@@ -1,26 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:padding="24dp">
+    android:background="#F7F8FA"
+    android:padding="20dp">
 
+    <!-- Screen heading -->
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/tvOrdersTitle"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="My Orders"
-        android:textSize="24sp"
-        android:textStyle="bold"/>
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="#202124"/>
 
+    <!-- Short description below the heading -->
     <TextView
+        android:id="@+id/tvOrdersSubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Your purchased courses and payment history"
+        android:textSize="14sp"
+        android:textColor="#70757A"/>
+
+    <!-- RecyclerView will display the student's orders -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvOrders"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="20dp"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"/>
+
+    <!-- Empty state displayed when the student has no orders -->
+    <LinearLayout
+        android:id="@+id/layoutEmptyOrders"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="No orders yet"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:textColor="#202124"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Your purchased courses will appear here."
+            android:textSize="14sp"
+            android:textColor="#70757A"/>
+
+    </LinearLayout>
+
+    <!-- Loading indicator while Firebase orders are retrieved -->
+    <ProgressBar
+        android:id="@+id/progressOrders"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:text="You'll see your orders here."
-        android:textSize="16sp"/>
+        android:layout_gravity="center"
+        android:visibility="gone"/>
 
 </LinearLayout>
