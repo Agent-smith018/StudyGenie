@@ -50,6 +50,9 @@ dependencies {
     implementation("com.google.guava:guava:31.0.1-android")
     implementation("org.reactivestreams:reactive-streams:1.0.4")
 
+    // US-30: run the ML model on the phone (LiteRT = new name of TensorFlow Lite)
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+
     // Testing dependencies
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)

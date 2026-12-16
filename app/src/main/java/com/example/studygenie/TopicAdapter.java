@@ -14,7 +14,8 @@ import java.util.List;
 
 /**
  * US-29: One card per topic, with the student's progress on it.
- * US-30 will add the Strong / Weak badge.
+ * US-30: Level from the ML model after 2 quizzes:
+ *   Not enough data / Needs practice / Getting there / Mastered.
  */
 public class TopicAdapter extends RecyclerView.Adapter<TopicAdapter.ViewHolder> {
 
@@ -49,19 +50,42 @@ public class TopicAdapter extends RecyclerView.Adapter<TopicAdapter.ViewHolder> 
 
         holder.txtName.setText((topic.getIndex() + 1) + ". " + topic.getName());
 
-        if (topic.isPractised()) {
-            int percent = (int) Math.round(topic.getCorrectRate() * 100);
-            holder.txtDetails.setText(topic.getQuizzes() + (topic.getQuizzes() == 1 ? " quiz" : " quizzes")
-                    + "  •  average " + percent + "%");
-            holder.txtBadge.setText("\u2713 Practised");
-            holder.txtBadge.setTextColor(Color.parseColor("#059669"));
-        } else {
-            holder.txtDetails.setText("Not practised yet");
-            holder.txtBadge.setText("Start");
-            holder.txtBadge.setTextColor(Color.parseColor("#4F46E5"));
+        int average = (int) Math.round(topic.getCorrectRate() * 100);
+        String quizzes = topic.getQuizzes() + (topic.getQuizzes() == 1 ? " quiz" : " quizzes");
+
+        switch (topic.getLevel()) {
+            case NOT_STARTED:
+                holder.txtDetails.setText("Not practised yet");
+                setBadge(holder, "Start", "#4F46E5");
+                break;
+
+            case NOT_ENOUGH_DATA:
+                int left = Math.max(1, TopicStats.MIN_QUIZZES_FOR_LEVEL - topic.getQuizzes());
+                holder.txtDetails.setText(quizzes + "  \u2022  average " + average + "%  \u2022  "
+                        + left + " more " + (left == 1 ? "quiz" : "quizzes") + " to see your level");
+                setBadge(holder, "\u26AA Not enough data", "#64748B");
+                break;
+
+            default:
+                int predicted = Math.round(topic.getPrediction() * 100);
+                holder.txtDetails.setText(quizzes + "  \u2022  average " + average
+                        + "%  \u2022  predicted next: " + predicted + "%");
+                if (topic.getLevel() == TopicStats.Level.NEEDS_PRACTICE) {
+                    setBadge(holder, "\uD83D\uDD34 Needs practice", "#DC2626");
+                } else if (topic.getLevel() == TopicStats.Level.GETTING_THERE) {
+                    setBadge(holder, "\uD83D\uDFE1 Getting there", "#D97706");
+                } else {
+                    setBadge(holder, "\uD83D\uDFE2 Mastered", "#059669");
+                }
+                break;
         }
 
         holder.itemView.setOnClickListener(v -> listener.onTopicClick(topic));
+    }
+
+    private static void setBadge(ViewHolder holder, String text, String color) {
+        holder.txtBadge.setText(text);
+        holder.txtBadge.setTextColor(Color.parseColor(color));
     }
 
     @Override
