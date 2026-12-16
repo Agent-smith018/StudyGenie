@@ -1,127 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
+    android:layout_height="match_parent">
 
-    <LinearLayout
+    <!-- Existing profile form, preserved inside a ScrollView. -->
+    <ScrollView
+        android:id="@+id/scrollStudentProfile"
         android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="24dp">
+
+            <ImageView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:layout_marginTop="20dp"
+                android:contentDescription="Student profile"
+                android:src="@drawable/ic_profile"
+                app:tint="#4F46E5" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Student Profile"
+                android:textSize="24sp"
+                android:textStyle="bold"
+                android:textColor="#111827" />
+
+            <TextView
+                android:id="@+id/txtStudentRole"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Student"
+                android:textColor="#4F46E5"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="Full Name"
+                android:textStyle="bold"
+                android:textColor="#334155" />
+
+            <EditText
+                android:id="@+id/edtStudentName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Enter your name"
+                android:inputType="textPersonName"
+                android:padding="14dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Email"
+                android:textStyle="bold"
+                android:textColor="#334155" />
+
+            <TextView
+                android:id="@+id/txtStudentEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/edittext_background"
+                android:padding="15dp"
+                android:textColor="#111827"
+                tools:text="student@test.com" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Phone Number"
+                android:textStyle="bold"
+                android:textColor="#334155" />
+
+            <EditText
+                android:id="@+id/edtStudentPhone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:hint="Enter your phone number"
+                android:inputType="phone"
+                android:padding="14dp" />
+
+            <TextView
+                android:id="@+id/txtCoursesOwned"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:background="@drawable/edittext_background"
+                android:padding="16dp"
+                android:text="Courses owned: 0"
+                android:textColor="#111827"
+                android:textStyle="bold"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnSaveStudentProfile"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="28dp"
+                android:text="Save Changes"
+                android:textAllCaps="false"
+                android:backgroundTint="#4F46E5"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnStudentProfileLogout"
+                android:layout_width="match_parent"
+                android:layout_height="55dp"
+                android:layout_marginTop="14dp"
+                android:text="Log out"
+                android:textAllCaps="false"
+                android:backgroundTint="#DC2626"
+                android:textColor="#FFFFFF" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- US-25: Loading indicator shown while profile and enrollment data load. -->
+    <ProgressBar
+        android:id="@+id/progressStudentProfile"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminateTint="#4F46E5"
+        android:visibility="visible" />
+
+    <!-- US-25: Error state shown if either Firebase request fails. -->
+    <LinearLayout
+        android:id="@+id/layoutStudentProfileError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
-
-        <ImageView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:layout_marginTop="20dp"
-            android:contentDescription="Student profile"
-            android:src="@drawable/ic_profile"
-            app:tint="#4F46E5" />
+        android:padding="32dp"
+        android:visibility="gone">
 
         <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Student Profile"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#111827" />
-
-        <TextView
-            android:id="@+id/txtStudentRole"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:text="Student"
-            android:textColor="#4F46E5"
-            android:textSize="15sp" />
-
-        <TextView
+            android:id="@+id/txtStudentProfileError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:text="Full Name"
-            android:textStyle="bold"
-            android:textColor="#334155" />
-
-        <EditText
-            android:id="@+id/edtStudentName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:hint="Enter your name"
-            android:inputType="textPersonName"
-            android:padding="14dp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="Email"
-            android:textStyle="bold"
-            android:textColor="#334155" />
-
-        <TextView
-            android:id="@+id/txtStudentEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/edittext_background"
-            android:padding="15dp"
-            android:textColor="#111827"
-            tools:text="student@test.com" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:text="Phone Number"
-            android:textStyle="bold"
-            android:textColor="#334155" />
-
-        <EditText
-            android:id="@+id/edtStudentPhone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:hint="Enter your phone number"
-            android:inputType="phone"
-            android:padding="14dp" />
-
-        <TextView
-            android:id="@+id/txtCoursesOwned"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/edittext_background"
-            android:padding="16dp"
-            android:text="Courses owned: 0"
-            android:textColor="#111827"
-            android:textStyle="bold"
+            android:gravity="center"
+            android:text="Unable to load profile. Please try again."
+            android:textColor="#DC2626"
             android:textSize="16sp" />
 
+        <!-- US-25: Retry both Firebase requests. -->
         <Button
-            android:id="@+id/btnSaveStudentProfile"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="28dp"
-            android:text="Save Changes"
-            android:textAllCaps="false"
+            android:id="@+id/btnRetryStudentProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:backgroundTint="#4F46E5"
-            android:textColor="#FFFFFF" />
-
-        <Button
-            android:id="@+id/btnStudentProfileLogout"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginTop="14dp"
-            android:text="Log out"
+            android:text="Retry"
             android:textAllCaps="false"
-            android:backgroundTint="#DC2626"
             android:textColor="#FFFFFF" />
 
     </LinearLayout>
-</ScrollView>
+
+</FrameLayout>

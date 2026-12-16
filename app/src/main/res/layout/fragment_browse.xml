@@ -54,6 +54,38 @@
             android:textSize="15sp" />
     </LinearLayout>
 
+
+    <!-- Error state displayed when Firebase loading fails -->
+    <LinearLayout
+        android:id="@+id/layoutBrowseError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/txtBrowseError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Could not load courses. Please try again."
+            android:textColor="#DC2626"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnRetryBrowse"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Retry"
+            android:textAllCaps="false"
+            android:backgroundTint="#059669"
+            android:textColor="#FFFFFF" />
+
+    </LinearLayout>
+
     <ProgressBar
         android:id="@+id/progressBrowse"
         android:layout_width="40dp"

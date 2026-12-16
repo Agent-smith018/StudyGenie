@@ -53,6 +53,49 @@
             android:textSize="15sp" />
     </LinearLayout>
 
+
+    <!-- Error state shown when the teacher's courses cannot be loaded. -->
+    <LinearLayout
+        android:id="@+id/layoutMyCoursesError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <!-- Displays the reason the course list could not be loaded. -->
+        <TextView
+            android:id="@+id/txtMyCoursesError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Could not load courses. Please try again."
+            android:textColor="#DC2626"
+            android:textSize="16sp" />
+
+        <!-- Allows the teacher to retry the Firebase request. -->
+        <Button
+            android:id="@+id/btnRetryMyCourses"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Retry"
+            android:textAllCaps="false"
+            android:backgroundTint="#4F46E5"
+            android:textColor="#FFFFFF" />
+
+    </LinearLayout>
+
+    <!-- Separate progress indicator displayed while a course is being deleted. -->
+    <ProgressBar
+        android:id="@+id/progressDeleteCourse"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_gravity="center"
+        android:indeterminateTint="#4F46E5"
+        android:visibility="gone" />
+
     <ProgressBar
         android:id="@+id/progressMyCourses"
         android:layout_width="40dp"

@@ -28,50 +28,90 @@
         android:textSize="14sp"
         android:textColor="#70757A"/>
 
-    <!-- RecyclerView will display the student's orders -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvOrders"
+    <!-- US-25: Keep all order content states in the same available area. -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:layout_marginTop="20dp"
-        android:clipToPadding="false"
-        android:paddingBottom="12dp"/>
+        android:layout_marginTop="20dp">
 
-    <!-- Empty state displayed when the student has no orders -->
-    <LinearLayout
-        android:id="@+id/layoutEmptyOrders"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
+        <!-- RecyclerView displays the student's orders. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvOrders"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="12dp"
+            android:visibility="gone"/>
 
-        <TextView
+        <!-- Empty state displayed when the student has no orders. -->
+        <LinearLayout
+            android:id="@+id/layoutEmptyOrders"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No orders yet"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#202124"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Your purchased courses will appear here."
+                android:textSize="14sp"
+                android:textColor="#70757A"/>
+
+        </LinearLayout>
+
+        <!-- US-25: Error state displayed when Firebase cannot retrieve orders. -->
+        <LinearLayout
+            android:id="@+id/layoutOrdersError"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtOrdersError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Unable to load orders. Please try again."
+                android:textColor="#DC2626"
+                android:textSize="16sp"/>
+
+            <!-- US-25: Retry the Firebase request when the student taps this button. -->
+            <Button
+                android:id="@+id/btnRetryOrders"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#4F46E5"
+                android:text="Retry"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"/>
+
+        </LinearLayout>
+
+        <!-- US-25: Loading indicator displayed while Firebase retrieves orders. -->
+        <ProgressBar
+            android:id="@+id/progressOrders"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="No orders yet"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#202124"/>
+            android:layout_gravity="center"
+            android:visibility="gone"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Your purchased courses will appear here."
-            android:textSize="14sp"
-            android:textColor="#70757A"/>
-
-    </LinearLayout>
-
-    <!-- Loading indicator while Firebase orders are retrieved -->
-    <ProgressBar
-        android:id="@+id/progressOrders"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:visibility="gone"/>
+    </FrameLayout>
 
 </LinearLayout>

@@ -11,7 +11,7 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- US-15: items in the cart -->
+        <!-- US-15: Display the student's cart items. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerCart"
             android:layout_width="match_parent"
@@ -24,7 +24,7 @@
             android:visibility="gone"
             tools:listitem="@layout/item_cart" />
 
-        <!-- Empty cart -->
+        <!-- Displayed when the student has no cart items. -->
         <LinearLayout
             android:id="@+id/layoutCartEmpty"
             android:layout_width="match_parent"
@@ -52,15 +52,49 @@
                 android:textSize="15sp" />
         </LinearLayout>
 
+        <!-- US-25: Display an error message if Firebase cannot load the cart. -->
+        <LinearLayout
+            android:id="@+id/layoutCartError"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="32dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/txtCartError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Could not load your cart. Please try again."
+                android:textColor="#DC2626"
+                android:textSize="16sp" />
+
+            <!-- US-25: Let the student retry the Firebase request. -->
+            <Button
+                android:id="@+id/btnRetryCart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="#059669"
+                android:text="Retry"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <!-- US-25: Show progress while Firebase loads the cart. -->
         <ProgressBar
             android:id="@+id/progressCart"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_gravity="center"
-            android:indeterminateTint="#059669" />
+            android:indeterminateTint="#059669"
+            android:visibility="gone" />
+
     </FrameLayout>
 
-    <!-- Total + Checkout, hidden when the cart is empty -->
+    <!-- Display the total and Checkout button when the cart is not empty. -->
     <LinearLayout
         android:id="@+id/layoutCheckout"
         android:layout_width="match_parent"
@@ -91,7 +125,7 @@
                     android:textColor="#64748B"
                     android:textSize="13sp" />
 
-                <!-- US-17: tap to change currency -->
+                <!-- US-17: Tap to change the displayed currency. -->
                 <TextView
                     android:id="@+id/txtCartCurrency"
                     android:layout_width="wrap_content"
@@ -114,7 +148,7 @@
                 android:textStyle="bold"
                 tools:text="$59.98" />
 
-            <!-- US-17: payment is always in CAD -->
+            <!-- US-17: Explain that Stripe payment is always charged in CAD. -->
             <TextView
                 android:id="@+id/txtChargedInCad"
                 android:layout_width="wrap_content"
