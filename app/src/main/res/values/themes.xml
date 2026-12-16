@@ -1,9 +1,37 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Default application theme using the Student indigo identity. -->
     <style name="Base.Theme.StudyGenie" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/student_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/student_container</item>
+        <item name="colorOnPrimaryContainer">@color/student_on_container</item>
+        <item name="colorSecondary">@color/student_primary_dark</item>
+        <item name="android:colorAccent">@color/student_primary</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/app_background</item>
+        <item name="android:navigationBarColor">@color/app_background</item>
     </style>
 
+    <!-- Default theme referenced by AndroidManifest.xml. -->
     <style name="Theme.StudyGenie" parent="Base.Theme.StudyGenie" />
+
+    <!-- Student dashboard theme: Indigo. -->
+    <style name="Theme.StudyGenie.Student" parent="Base.Theme.StudyGenie">
+        <item name="colorPrimary">@color/student_primary</item>
+        <item name="colorPrimaryContainer">@color/student_container</item>
+        <item name="colorOnPrimaryContainer">@color/student_on_container</item>
+        <item name="colorSecondary">@color/student_primary_dark</item>
+    </style>
+
+    <!-- Teacher dashboard theme: Emerald. -->
+    <style name="Theme.StudyGenie.Teacher" parent="Base.Theme.StudyGenie">
+        <item name="colorPrimary">@color/teacher_primary</item>
+        <item name="colorPrimaryContainer">@color/teacher_container</item>
+        <item name="colorOnPrimaryContainer">@color/teacher_on_container</item>
+        <item name="colorSecondary">@color/teacher_primary_dark</item>
+    </style>
+
 </resources>

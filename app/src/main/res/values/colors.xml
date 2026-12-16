@@ -1,5 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
+
+    <!-- Shared neutral colours used throughout StudyGenie. -->
     <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+    <color name="app_background">#F8FAFC</color>
+    <color name="surface_white">#FFFFFFFF</color>
+    <color name="text_primary">#1E293B</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="border_default">#E2E8F0</color>
+
+    <!-- Student identity: Indigo palette. -->
+    <color name="student_primary">#4F46E5</color>
+    <color name="student_primary_dark">#3730A3</color>
+    <color name="student_container">#E0E7FF</color>
+    <color name="student_on_container">#312E81</color>
+
+    <!-- Teacher identity: Emerald palette. -->
+    <color name="teacher_primary">#059669</color>
+    <color name="teacher_primary_dark">#047857</color>
+    <color name="teacher_container">#D1FAE5</color>
+    <color name="teacher_on_container">#064E3B</color>
+
+    <!-- Shared feedback colours for success, warning and errors. -->
+    <color name="status_success">#16A34A</color>
+    <color name="status_warning">#D97706</color>
+    <color name="status_error">#DC2626</color>
+
 </resources>

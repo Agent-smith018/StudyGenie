@@ -197,6 +197,12 @@ async function getStudentCart(uid) {
 
         const course = courseSnapshot.val();
         const priceCad = Number(course.priceCad);
+        const teacherId = course.teacherId;
+
+        // Ensure every course belongs to a teacher.
+        if (typeof teacherId !== "string" || !teacherId.trim()) {
+            throw new Error(`Invalid teacher ID for course: ${courseId}`);
+        }
 
         // Reject invalid or negative prices.
         if (!Number.isFinite(priceCad) || priceCad < 0) {
@@ -212,6 +218,7 @@ async function getStudentCart(uid) {
         items.push({
             courseId: courseId,
             title: course.title || "",
+            teacherId: teacherId,
             teacherName: course.teacherName || "",
             priceCad: priceCents / 100
         });
@@ -440,6 +447,7 @@ app.post("/create-order", verifyFirebaseToken, async (req, res) => {
             orderItems[item.courseId] = {
                 courseId: item.courseId,
                 title: item.title,
+                teacherId: item.teacherId,
                 teacherName: item.teacherName,
                 priceCad: item.priceCad
             };
@@ -483,6 +491,14 @@ app.post("/create-order", verifyFirebaseToken, async (req, res) => {
             throw new Error("Existing order does not match payment");
         }
 
+        // Retrieve the student's name for the teacher sales records.
+        const studentSnapshot = await database
+            .ref(`users/${uid}/name`)
+            .once("value");
+
+        const studentName = studentSnapshot.val() || "Unknown Student";
+
+
         // Prepare enrollment records for every purchased course.
         const updates = {};
 
@@ -496,6 +512,20 @@ app.post("/create-order", verifyFirebaseToken, async (req, res) => {
                 enrolledAt: savedOrder.createdAt,
                 status: "active"
             };
+
+            // Create an individual sales record for the course's teacher.
+                updates[
+                    `teacherSales/${item.teacherId}/${orderId}/${item.courseId}`
+                ] = {
+                    orderId: orderId,
+                    courseId: item.courseId,
+                    courseTitle: item.title,
+                    teacherId: item.teacherId,
+                    studentUid: uid,
+                    studentName: studentName,
+                    priceCad: item.priceCad,
+                    createdAt: savedOrder.createdAt
+                };
         }
 
         // Clear the cart only after the order has been saved.

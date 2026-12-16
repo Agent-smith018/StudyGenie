@@ -4,51 +4,58 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F8FAFC"
+    android:background="@color/app_background"
     android:fitsSystemWindows="true"
     android:orientation="vertical"
     tools:context=".TeacherDashboardActivity">
 
-    <!-- Top bar with the US-05 "Log out" menu -->
+    <!-- Teacher toolbar uses the dedicated emerald colour theme. -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbarTeacher"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
-        android:background="#4F46E5"
+        android:background="@color/teacher_primary"
+        android:elevation="4dp"
         android:theme="@style/ThemeOverlay.Material3.Dark.ActionBar"
         app:title="My Courses"
-        app:titleTextColor="#FFFFFF" />
+        app:titleTextColor="@color/white" />
 
-    <!-- Fragments load here; the Add course button floats on top -->
+    <!-- Main content area hosts the selected teacher fragment. -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
+        <!-- Existing fragment container ID is preserved. -->
         <FrameLayout
             android:id="@+id/teacherFragmentContainer"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
+        <!-- Add Course remains available on the My Courses tab. -->
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
             android:id="@+id/fabAddCourse"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="20dp"
-            android:backgroundTint="#4F46E5"
+            android:elevation="8dp"
             android:text="Add course"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/white"
+            app:backgroundTint="@color/teacher_primary"
             app:icon="@drawable/ic_add"
-            app:iconTint="#FFFFFF" />
+            app:iconTint="@color/white" />
+
     </FrameLayout>
 
+    <!-- Teacher navigation retains all existing menu items and IDs. -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottomNavTeacher"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
+        android:background="@color/surface_white"
+        android:elevation="8dp"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_teacher_bottom_nav" />
 
