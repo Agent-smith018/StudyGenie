@@ -21,6 +21,7 @@ public class Checkout extends AppCompatActivity {
     TextView tvCheckoutTitle;
 
     PaymentSheet paymentSheet;
+    String paymentIntentId;
 
     boolean isCreatingPayment = false;
 
@@ -49,54 +50,229 @@ public class Checkout extends AppCompatActivity {
         btnPay.setEnabled(false);
         btnPay.setText("Preparing payment...");
 
-        //This calls the backend API
-        PaymentApi.createPaymentIntent(new PaymentApi.PaymentIntentCallback(){
+        // Retrieve the authenticated student's actual cart from the backend.
+        // a Stripe PaymentIntent using the authenticated student's account.
+        PaymentApi.createPaymentIntent(new PaymentApi.PaymentIntentCallback() {
 
             @Override
-            public void onSuccess(String clientSecret) {
+            public void onSuccess(String clientSecret, String paymentIntentId) {
+
+                // Store the PaymentIntent ID for later payment verification.
+                Checkout.this.paymentIntentId = paymentIntentId;
+
+                isCreatingPayment = false;
+
+                btnPay.setEnabled(true);
+                btnPay.setText("Pay Now");
+
                 Log.d(
-                        "STRIPE_TEST",
-                        "PaymentIntent received successfully"
+                        "CHECKOUT",
+                        "PaymentIntent created successfully: " + paymentIntentId
                 );
 
-                isCreatingPayment = false;
-                btnPay.setEnabled(true);
-                btnPay.setText("Pay Now");
+                // Configure the Stripe PaymentSheet.
+                PaymentSheet.Configuration configuration =
+                        new PaymentSheet.Configuration("StudyGenie");
 
-                PaymentSheet.Configuration configuration = new PaymentSheet.Configuration.Builder("StudyGenie").build();
-
-                paymentSheet.presentWithPaymentIntent(clientSecret, configuration);
+                // Open Stripe's secure payment interface.
+                paymentSheet.presentWithPaymentIntent(
+                        clientSecret,
+                        configuration
+                );
             }
+
             @Override
             public void onFailure(String errorMessage) {
+
+                // Restore the button if payment creation fails.
                 isCreatingPayment = false;
+
                 btnPay.setEnabled(true);
                 btnPay.setText("Pay Now");
 
-                Toast.makeText(Checkout.this, errorMessage, Toast.LENGTH_LONG).show();
-            }
+                Log.e("CHECKOUT", "Payment creation failed: " + errorMessage);
 
+                Toast.makeText(
+                        Checkout.this,
+                        errorMessage,
+                        Toast.LENGTH_LONG
+                ).show();
+            }
         });
+
 
     }
 
     private void onPaymentSheetResult(PaymentSheetResult result) {
+        // Check whether Stripe reports that the payment process completed.
         if (result instanceof PaymentSheetResult.Completed) {
 
-            Toast.makeText(this, "Payment completed", Toast.LENGTH_LONG).show();
+            // Do not consider the order paid until the backend verifies it.
+            if (paymentIntentId == null || paymentIntentId.isEmpty()) {
+
+                Toast.makeText(
+                        this,
+                        "Payment ID is missing. Please contact support.",
+                        Toast.LENGTH_LONG
+                ).show();
+
+                return;
+            }
+
+            // Prevent another payment attempt while verification is running.
+            isCreatingPayment = true;
+
+            btnPay.setEnabled(false);
+            btnPay.setText("Verifying payment...");
+
+            // Ask the backend to verify the PaymentIntent directly with Stripe.
+            VerifyPaymentApi.verifyPayment(
+                    paymentIntentId,
+                    new VerifyPaymentApi.VerifyCallback() {
+
+                        @Override
+                        public void onSuccess(org.json.JSONObject response) {
+
+                            isCreatingPayment = false;
+
+                            btnPay.setEnabled(true);
+                            btnPay.setText("Pay Now");
+
+                            // Read the verification result returned by the backend.
+                            boolean verified = response.optBoolean(
+                                    "verified",
+                                    false
+                            );
+
+                            if (verified) {
+
+                                // Payment has been confirmed by the backend.
+                                Log.d("CHECKOUT", "Payment successfully verified.");
+
+                                // Update the button while the backend saves the order.
+                                isCreatingPayment = true;
+                                btnPay.setEnabled(false);
+                                btnPay.setText("Saving order...");
+
+                                // Save the order, create enrollment records and clear the cart.
+                                OrderApi.createOrder(
+                                        paymentIntentId,
+                                        new OrderApi.OrderCallback() {
+
+                                            @Override
+                                            public void onSuccess(org.json.JSONObject orderResponse) {
+
+                                                // Order creation and enrollment succeeded.
+                                                isCreatingPayment = false;
+
+                                                btnPay.setEnabled(true);
+                                                btnPay.setText("Pay Now");
+
+                                                String orderId = orderResponse.optString("orderId");
+                                                double totalCad = orderResponse.optDouble("totalCad", 0);
+
+                                                Log.d(
+                                                        "CHECKOUT",
+                                                        "Order saved successfully: " + orderId
+                                                );
+
+                                                Toast.makeText(
+                                                        Checkout.this,
+                                                        "Payment successful! Order saved. Total: CAD $"
+                                                                + String.format(java.util.Locale.CANADA, "%.2f", totalCad),
+                                                        Toast.LENGTH_LONG
+                                                ).show();
+                                            }
+
+                                            @Override
+                                            public void onFailure(String errorMessage) {
+
+                                                // Restore the button if order creation fails.
+                                                isCreatingPayment = false;
+
+                                                btnPay.setEnabled(true);
+                                                btnPay.setText("Pay Now");
+
+                                                Log.e("CHECKOUT", "Order creation failed: " + errorMessage);
+
+                                                Toast.makeText(
+                                                        Checkout.this,
+                                                        "Payment verified, but order saving failed: "
+                                                                + errorMessage,
+                                                        Toast.LENGTH_LONG
+                                                ).show();
+                                            }
+                                        }
+                                );
+
+                            } else {
+
+                                // Stripe did not confirm all verification conditions.
+                                Toast.makeText(
+                                        Checkout.this,
+                                        "Payment could not be verified. Please contact support.",
+                                        Toast.LENGTH_LONG
+                                ).show();
+
+                                Log.e(
+                                        "CHECKOUT",
+                                        "Payment verification returned false: "
+                                                + response
+                                );
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(String errorMessage) {
+
+                            // Restore the button after a verification error.
+                            isCreatingPayment = false;
+
+                            btnPay.setEnabled(true);
+                            btnPay.setText("Pay Now");
+
+                            Log.e(
+                                    "CHECKOUT",
+                                    "Verification error: " + errorMessage
+                            );
+
+                            Toast.makeText(
+                                    Checkout.this,
+                                    "Verification failed: " + errorMessage,
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+            );
 
         } else if (result instanceof PaymentSheetResult.Canceled) {
 
-            Toast.makeText(this, "Payment canceled", Toast.LENGTH_LONG).show();
+            // The student cancelled the Stripe payment process.
+            Toast.makeText(
+                    this,
+                    "Payment canceled",
+                    Toast.LENGTH_LONG
+            ).show();
 
-        }else if (result instanceof PaymentSheetResult.Failed) {
-            Log.e("CHECKOUT", "PaymentSheet operation failed");
+        } else if (result instanceof PaymentSheetResult.Failed) {
 
-            Toast.makeText(this, "Payment failed", Toast.LENGTH_LONG).show();
+            // Log the payment failure for debugging.
+            PaymentSheetResult.Failed failedResult =
+                    (PaymentSheetResult.Failed) result;
 
+            Log.e(
+                    "CHECKOUT",
+                    "PaymentSheet operation failed",
+                    failedResult.getError()
+            );
+
+            Toast.makeText(
+                    this,
+                    "Payment failed",
+                    Toast.LENGTH_LONG
+            ).show();
         }
     }
-
 
 
 
