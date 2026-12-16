@@ -1,105 +1,120 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/app_background"
+    tools:context=".MyCoursesFragment">
 
-    <!-- US-08: list of this teacher's courses -->
+    <!-- Displays the teacher's courses with space for the floating action button. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerMyCourses"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
         android:paddingStart="16dp"
-        android:paddingTop="12dp"
+        android:paddingTop="16dp"
         android:paddingEnd="16dp"
-        android:paddingBottom="96dp"
+        android:paddingBottom="112dp"
         android:visibility="gone"
         tools:listitem="@layout/item_teacher_course" />
 
-    <!-- Shown when the teacher has no courses -->
+    <!-- Empty state displayed when the teacher has not created any courses. -->
     <LinearLayout
         android:id="@+id/layoutMyCoursesEmpty"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="32dp"
+        android:padding="28dp"
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
             android:contentDescription="Courses"
             android:src="@drawable/ic_courses"
-            android:tint="#A5B4FC" />
+            app:tint="@color/teacher_container" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="No courses yet"
-            android:textColor="#334155"
-            android:textSize="20sp"
+            android:layout_marginTop="20dp"
+            android:text="Your courses start here"
+            android:textColor="@color/text_primary"
+            android:textSize="21sp"
             android:textStyle="bold" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Tap &quot;Add course&quot; to create your first course."
-            android:textColor="#64748B"
-            android:textSize="15sp" />
+            android:lineSpacingExtra="4dp"
+            android:text="You haven't created any courses yet. Use the Add Course button to publish your first course."
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp" />
+
     </LinearLayout>
 
-
-    <!-- Error state shown when the teacher's courses cannot be loaded. -->
+    <!-- Error state provides feedback and a way to retry loading courses. -->
     <LinearLayout
         android:id="@+id/layoutMyCoursesError"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="32dp"
+        android:padding="28dp"
         android:visibility="gone">
 
-        <!-- Displays the reason the course list could not be loaded. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Unable to load courses"
+            android:textColor="@color/text_primary"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/txtMyCoursesError"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:gravity="center"
             android:text="Could not load courses. Please try again."
             android:textColor="#DC2626"
-            android:textSize="16sp" />
+            android:textSize="14sp" />
 
-        <!-- Allows the teacher to retry the Firebase request. -->
+        <!-- Retry button keeps the existing Firebase retry action. -->
         <Button
             android:id="@+id/btnRetryMyCourses"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Retry"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="@color/teacher_primary"
+            android:text="Try again"
             android:textAllCaps="false"
-            android:backgroundTint="#4F46E5"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/white" />
 
     </LinearLayout>
 
-    <!-- Separate progress indicator displayed while a course is being deleted. -->
+    <!-- Indicates that a course deletion request is in progress. -->
     <ProgressBar
         android:id="@+id/progressDeleteCourse"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="center"
-        android:indeterminateTint="#4F46E5"
+        android:indeterminateTint="@color/teacher_primary"
         android:visibility="gone" />
 
+    <!-- Indicates that the teacher's course list is loading. -->
     <ProgressBar
         android:id="@+id/progressMyCourses"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="center"
-        android:indeterminateTint="#4F46E5" />
+        android:indeterminateTint="@color/teacher_primary"
+        android:visibility="visible" />
+
 </FrameLayout>

@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="14dp"
     android:clickable="true"
     android:focusable="true"
-    app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="14dp"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardBackgroundColor="@color/surface_white"
+    app:cardCornerRadius="18dp"
     app:cardElevation="2dp"
-    app:strokeWidth="0dp">
+    app:strokeColor="@color/border_default"
+    app:strokeWidth="1dp">
 
+    <!-- Horizontal arrangement separates course details and price. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="16dp">
+        android:padding="18dp">
 
         <LinearLayout
             android:layout_width="0dp"
@@ -24,45 +29,52 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- Existing course title ID is preserved. -->
             <TextView
                 android:id="@+id/txtBrowseTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="#111827"
-                android:textSize="18sp"
+                android:textColor="@color/text_primary"
+                android:textSize="17sp"
                 android:textStyle="bold"
                 tools:text="Java for Beginners" />
 
+            <!-- Existing teacher name ID is preserved. -->
             <TextView
                 android:id="@+id/txtBrowseTeacher"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#059669"
+                android:layout_marginTop="7dp"
+                android:textColor="@color/student_primary"
                 android:textSize="14sp"
                 tools:text="by Smit Prajapati" />
 
+            <!-- Existing category ID is preserved. -->
             <TextView
                 android:id="@+id/txtBrowseCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#64748B"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 tools:text="Programming • Beginner" />
+
         </LinearLayout>
 
+        <!-- Existing course price ID is preserved. -->
         <TextView
             android:id="@+id/txtBrowsePrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
-            android:layout_marginStart="12dp"
-            android:textColor="#059669"
+            android:layout_marginStart="14dp"
+            android:textColor="@color/student_primary"
             android:textSize="18sp"
             android:textStyle="bold"
             tools:text="$29.99" />
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

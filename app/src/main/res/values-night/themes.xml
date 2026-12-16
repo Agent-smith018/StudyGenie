@@ -1,7 +1,29 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Dark-mode base theme with readable surfaces and text. -->
     <style name="Base.Theme.StudyGenie" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/student_container</item>
+        <item name="colorOnPrimary">@color/student_on_container</item>
+        <item name="colorPrimaryContainer">@color/student_primary_dark</item>
+        <item name="colorOnPrimaryContainer">@color/white</item>
+        <item name="colorSecondary">@color/student_container</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">#0F172A</item>
+        <item name="android:navigationBarColor">#0F172A</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <!-- Student dark-mode identity. -->
+    <style name="Theme.StudyGenie.Student" parent="Base.Theme.StudyGenie">
+        <item name="colorPrimary">@color/student_container</item>
+        <item name="colorSecondary">@color/student_container</item>
+    </style>
+
+    <!-- Teacher dark-mode identity. -->
+    <style name="Theme.StudyGenie.Teacher" parent="Base.Theme.StudyGenie">
+        <item name="colorPrimary">@color/teacher_container</item>
+        <item name="colorSecondary">@color/teacher_container</item>
+    </style>
+
 </resources>

@@ -36,13 +36,17 @@
             android:name=".LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Teacher dashboard uses the Emerald theme. -->
         <activity
             android:name=".TeacherDashboardActivity"
             android:exported="false"
+            android:theme="@style/Theme.StudyGenie.Teacher"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Student dashboard uses the Indigo theme. -->
         <activity
             android:name=".StudentHomeActivity"
             android:exported="false"
+            android:theme="@style/Theme.StudyGenie.Student"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ForgotPasswordActivity"
@@ -51,6 +55,7 @@
         <activity
             android:name=".CreateCourseActivity"
             android:exported="false"
+            android:theme="@style/Theme.StudyGenie.Teacher"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".Checkout"

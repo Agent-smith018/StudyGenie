@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/app_background">
 
-    <!-- Existing profile form, preserved inside a ScrollView. -->
+    <!-- Scrollable profile content, shown after Firebase data loads. -->
     <ScrollView
         android:id="@+id/scrollStudentProfile"
         android:layout_width="match_parent"
@@ -17,132 +19,264 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:padding="24dp">
+            android:paddingStart="20dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="28dp">
 
-            <ImageView
-                android:layout_width="96dp"
-                android:layout_height="96dp"
+            <!-- Profile heading. -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="My Profile"
+                android:textColor="@color/text_primary"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Manage your personal information and learning activity."
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <!-- Student identity card. -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                app:cardBackgroundColor="@color/student_container"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="20dp">
+
+                    <!-- Existing profile icon. -->
+                    <ImageView
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:contentDescription="Student profile"
+                        android:src="@drawable/ic_profile"
+                        app:tint="@color/student_primary" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Student Account"
+                            android:textColor="@color/student_on_container"
+                            android:textSize="18sp"
+                            android:textStyle="bold" />
+
+                        <!-- Role value is populated by StudentProfileFragment. -->
+                        <TextView
+                            android:id="@+id/txtStudentRole"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp"
+                            android:text="Student"
+                            android:textColor="@color/student_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Editable personal information section. -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:contentDescription="Student profile"
-                android:src="@drawable/ic_profile"
-                app:tint="#4F46E5" />
+                app:cardBackgroundColor="@color/surface_white"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/border_default"
+                app:strokeWidth="1dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Student Profile"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                android:textColor="#111827" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-            <TextView
-                android:id="@+id/txtStudentRole"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="Student"
-                android:textColor="#4F46E5"
-                android:textSize="15sp" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Personal Information"
+                        android:textColor="@color/text_primary"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Full Name"
-                android:textStyle="bold"
-                android:textColor="#334155" />
+                    <!-- Full name field. -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="22dp"
+                        android:text="Full Name"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/edtStudentName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:hint="Enter your name"
-                android:inputType="textPersonName"
-                android:padding="14dp" />
+                    <EditText
+                        android:id="@+id/edtStudentName"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edittext_background"
+                        android:hint="Enter your name"
+                        android:inputType="textPersonName"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="14sp" />
 
-            <TextView
+                    <!-- Email is displayed but remains read-only. -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Email Address"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/txtStudentEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edittext_background"
+                        android:padding="15dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="14sp"
+                        tools:text="student@example.com" />
+
+                    <!-- Phone number field. -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="Phone Number"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <EditText
+                        android:id="@+id/edtStudentPhone"
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginTop="8dp"
+                        android:background="@drawable/edittext_background"
+                        android:hint="Enter your phone number"
+                        android:inputType="phone"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="14sp" />
+
+                    <!-- Save button uses the existing Firebase update listener. -->
+                    <Button
+                        android:id="@+id/btnSaveStudentProfile"
+                        android:layout_width="match_parent"
+                        android:layout_height="54dp"
+                        android:layout_marginTop="24dp"
+                        android:backgroundTint="@color/student_primary"
+                        android:text="Save Changes"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Learning activity summary. -->
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="Email"
-                android:textStyle="bold"
-                android:textColor="#334155" />
+                app:cardBackgroundColor="@color/surface_white"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/border_default"
+                app:strokeWidth="1dp">
 
-            <TextView
-                android:id="@+id/txtStudentEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/edittext_background"
-                android:padding="15dp"
-                android:textColor="#111827"
-                tools:text="student@test.com" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Phone Number"
-                android:textStyle="bold"
-                android:textColor="#334155" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Learning Activity"
+                        android:textColor="@color/text_primary"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
 
-            <EditText
-                android:id="@+id/edtStudentPhone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:hint="Enter your phone number"
-                android:inputType="phone"
-                android:padding="14dp" />
+                    <!-- Course count is populated from Firebase enrollments. -->
+                    <TextView
+                        android:id="@+id/txtCoursesOwned"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/edittext_background"
+                        android:padding="16dp"
+                        android:text="Courses owned: 0"
+                        android:textColor="@color/student_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/txtCoursesOwned"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/edittext_background"
-                android:padding="16dp"
-                android:text="Courses owned: 0"
-                android:textColor="#111827"
-                android:textStyle="bold"
-                android:textSize="16sp" />
+                </LinearLayout>
 
-            <Button
-                android:id="@+id/btnSaveStudentProfile"
-                android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="28dp"
-                android:text="Save Changes"
-                android:textAllCaps="false"
-                android:backgroundTint="#4F46E5"
-                android:textColor="#FFFFFF" />
+            </com.google.android.material.card.MaterialCardView>
 
+            <!-- Logout remains separate from the profile save action. -->
             <Button
                 android:id="@+id/btnStudentProfileLogout"
                 android:layout_width="match_parent"
-                android:layout_height="55dp"
-                android:layout_marginTop="14dp"
-                android:text="Log out"
-                android:textAllCaps="false"
+                android:layout_height="54dp"
+                android:layout_marginTop="20dp"
                 android:backgroundTint="#DC2626"
-                android:textColor="#FFFFFF" />
+                android:text="Log Out"
+                android:textAllCaps="false"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
 
         </LinearLayout>
+
     </ScrollView>
 
-    <!-- US-25: Loading indicator shown while profile and enrollment data load. -->
+    <!-- Loading indicator while profile and enrollment data are retrieved. -->
     <ProgressBar
         android:id="@+id/progressStudentProfile"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
         android:layout_gravity="center"
-        android:indeterminateTint="#4F46E5"
+        android:indeterminateTint="@color/student_primary"
         android:visibility="visible" />
 
-    <!-- US-25: Error state shown if either Firebase request fails. -->
+    <!-- Error state with retry support. -->
     <LinearLayout
         android:id="@+id/layoutStudentProfileError"
         android:layout_width="match_parent"
@@ -159,18 +293,18 @@
             android:gravity="center"
             android:text="Unable to load profile. Please try again."
             android:textColor="#DC2626"
-            android:textSize="16sp" />
+            android:textSize="15sp" />
 
-        <!-- US-25: Retry both Firebase requests. -->
+        <!-- Existing retry listener reloads both Firebase requests. -->
         <Button
             android:id="@+id/btnRetryStudentProfile"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:backgroundTint="#4F46E5"
-            android:text="Retry"
+            android:backgroundTint="@color/student_primary"
+            android:text="Try Again"
             android:textAllCaps="false"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/white" />
 
     </LinearLayout>
 

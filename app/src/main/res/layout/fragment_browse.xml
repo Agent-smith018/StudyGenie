@@ -1,24 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F0FDF4">
+    android:background="@color/app_background">
 
-    <!-- US-12: all courses -->
+    <!-- Displays available courses loaded from Firebase. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerBrowse"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:clipToPadding="false"
-        android:paddingStart="16dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="16dp"
+        android:paddingStart="18dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="18dp"
         android:paddingBottom="24dp"
         android:visibility="gone"
         tools:listitem="@layout/item_student_course" />
 
-    <!-- Shown when no teacher has added a course yet -->
+    <!-- Empty state when no courses are available. -->
     <LinearLayout
         android:id="@+id/layoutBrowseEmpty"
         android:layout_width="match_parent"
@@ -29,18 +31,18 @@
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
+            android:layout_width="76dp"
+            android:layout_height="76dp"
             android:contentDescription="Courses"
             android:src="@drawable/ic_courses"
-            android:tint="#6EE7B7" />
+            app:tint="@color/student_container" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:text="No courses available yet"
-            android:textColor="#334155"
+            android:textColor="@color/text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -50,12 +52,12 @@
             android:layout_marginTop="8dp"
             android:gravity="center"
             android:text="New courses from teachers will show up here."
-            android:textColor="#64748B"
+            android:textColor="@color/text_secondary"
             android:textSize="15sp" />
+
     </LinearLayout>
 
-
-    <!-- Error state displayed when Firebase loading fails -->
+    <!-- Error state with retry action. -->
     <LinearLayout
         android:id="@+id/layoutBrowseError"
         android:layout_width="match_parent"
@@ -71,7 +73,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="Could not load courses. Please try again."
-            android:textColor="#DC2626"
+            android:textColor="@color/status_error"
             android:textSize="16sp" />
 
         <Button
@@ -79,17 +81,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:backgroundTint="@color/student_primary"
             android:text="Retry"
             android:textAllCaps="false"
-            android:backgroundTint="#059669"
-            android:textColor="#FFFFFF" />
+            android:textColor="@color/white" />
 
     </LinearLayout>
 
+    <!-- Loading indicator shown while Firebase retrieves courses. -->
     <ProgressBar
         android:id="@+id/progressBrowse"
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_gravity="center"
-        android:indeterminateTint="#059669" />
+        android:indeterminateTint="@color/student_primary" />
+
 </FrameLayout>

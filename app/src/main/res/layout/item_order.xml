@@ -1,66 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:ignore="MissingPrefix"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="14dp"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="3dp"
-    app:cardUseCompatPadding="true">
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/surface_white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border_default"
+    app:strokeWidth="1dp">
 
-    <!-- Container for order information -->
+    <!-- Order information arranged in a clean vertical layout. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
-        <!-- Order identifier -->
+        <!-- Order identifier. -->
         <TextView
             android:id="@+id/tvOrderId"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Order ID"
-            android:textColor="#202124"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
-        <!-- Order date -->
+        <!-- Date and time of the order. -->
         <TextView
             android:id="@+id/tvOrderDate"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="7dp"
             android:text="Date"
-            android:textColor="#70757A"
-            android:textSize="13sp"/>
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
 
-        <!-- Order total -->
+        <!-- Total paid for the order. -->
         <TextView
             android:id="@+id/tvOrderTotal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:text="CAD $39.99"
-            android:textColor="#202124"
-            android:textSize="20sp"
-            android:textStyle="bold"/>
+            android:textColor="@color/student_primary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
-        <!-- Payment status -->
+        <!-- Payment status displayed as a rounded label. -->
         <TextView
             android:id="@+id/tvOrderStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp"
-            android:background="#E4F5EA"
+            android:layout_marginTop="12dp"
+            android:background="@color/student_container"
+            android:paddingStart="14dp"
+            android:paddingTop="7dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="7dp"
             android:text="PAID"
-            android:textColor="#16834A"
+            android:textColor="@color/student_on_container"
             android:textSize="12sp"
-            android:textStyle="bold"/>
+            android:textStyle="bold" />
 
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
