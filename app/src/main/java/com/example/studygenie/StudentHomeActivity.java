@@ -87,10 +87,10 @@ public class StudentHomeActivity extends AppCompatActivity {
         Fragment fragment;
         String title;
 
-        if (itemId == R.id.nav_cart) {
-            fragment = new CartFragment();
-            title = "Cart";
-        } else if (itemId == R.id.nav_orders) {
+        if (itemId == R.id.nav_my_learning) {
+            fragment = new MyLearningFragment();
+            title = "My Learning";
+        } else if (itemId == R.id.nav_cart) { else if (itemId == R.id.nav_orders) {
             fragment = new OrdersFragment();
             title = "Orders";
         } else if (itemId == R.id.nav_student_profile) {
