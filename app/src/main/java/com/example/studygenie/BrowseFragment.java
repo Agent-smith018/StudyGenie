@@ -1,10 +1,15 @@
-
 package com.example.studygenie;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -15,6 +20,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -23,21 +29,41 @@ import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
+/**
+ * US-12: Live list of all courses.
+ * US-13: Search by title, teacher, category or description + filter by level.
+ *        Filtering happens on the phone, because Realtime Database has no text search;
+ *        results update while typing, and live course changes keep the filter.
+ * US-25 (Smit): loading, empty and error states.
+ */
 public class BrowseFragment extends Fragment
         implements StudentCourseAdapter.OnCourseClickListener {
 
     private RecyclerView recyclerBrowse;
     private LinearLayout layoutEmpty;
     private LinearLayout layoutError;
+    private LinearLayout layoutNoResults;
     private ProgressBar progressBrowse;
     private TextView txtBrowseError;
+    private TextView txtResultCount;
+    private TextView txtNoResults;
     private Button btnRetryBrowse;
+    private Button btnClearSearch;
+    private EditText edtSearch;
+    private ChipGroup chipGroupLevel;
 
     private StudentCourseAdapter adapter;
 
     private DatabaseReference coursesRef;
     private ValueEventListener coursesListener;
+
+    // US-13: every course from Firebase, and the current search / filter
+    private final List<Course> allCourses = new ArrayList<>();
+    private boolean coursesLoaded = false;
+    private String searchText = "";
+    private String levelFilter = null; // null = all levels
 
     public BrowseFragment() {
         super(R.layout.fragment_browse);
@@ -53,9 +79,15 @@ public class BrowseFragment extends Fragment
         recyclerBrowse = view.findViewById(R.id.recyclerBrowse);
         layoutEmpty = view.findViewById(R.id.layoutBrowseEmpty);
         layoutError = view.findViewById(R.id.layoutBrowseError);
+        layoutNoResults = view.findViewById(R.id.layoutBrowseNoResults);
         progressBrowse = view.findViewById(R.id.progressBrowse);
         txtBrowseError = view.findViewById(R.id.txtBrowseError);
+        txtResultCount = view.findViewById(R.id.txtBrowseResultCount);
+        txtNoResults = view.findViewById(R.id.txtBrowseNoResults);
         btnRetryBrowse = view.findViewById(R.id.btnRetryBrowse);
+        btnClearSearch = view.findViewById(R.id.btnClearSearch);
+        edtSearch = view.findViewById(R.id.edtBrowseSearch);
+        chipGroupLevel = view.findViewById(R.id.chipGroupLevel);
 
         adapter = new StudentCourseAdapter(this);
 
@@ -68,9 +100,117 @@ public class BrowseFragment extends Fragment
                 .getReference("courses");
 
         btnRetryBrowse.setOnClickListener(v -> loadCourses());
+        setUpSearch();
 
         loadCourses();
     }
+
+    // ---------- US-13: search + level filter ----------
+
+    private void setUpSearch() {
+        // Results update while the student types
+        edtSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                searchText = s.toString().trim();
+                applyFilters();
+            }
+        });
+
+        // The keyboard's search button just closes the keyboard
+        edtSearch.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard();
+                return true;
+            }
+            return false;
+        });
+
+        chipGroupLevel.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int id = checkedIds.isEmpty() ? R.id.chipLevelAll : checkedIds.get(0);
+            if (id == R.id.chipLevelBeginner) {
+                levelFilter = "Beginner";
+            } else if (id == R.id.chipLevelIntermediate) {
+                levelFilter = "Intermediate";
+            } else if (id == R.id.chipLevelAdvanced) {
+                levelFilter = "Advanced";
+            } else {
+                levelFilter = null;
+            }
+            applyFilters();
+        });
+
+        btnClearSearch.setOnClickListener(v -> {
+            edtSearch.setText("");
+            chipGroupLevel.check(R.id.chipLevelAll);
+            hideKeyboard();
+        });
+    }
+
+    private void applyFilters() {
+        if (!isAdded() || getView() == null || adapter == null || !coursesLoaded) {
+            return;
+        }
+
+        List<Course> results = new ArrayList<>();
+        for (Course course : allCourses) {
+            if (matchesLevel(course) && matchesSearch(course)) {
+                results.add(course);
+            }
+        }
+        showResults(results);
+    }
+
+    private boolean matchesLevel(Course course) {
+        return levelFilter == null || levelFilter.equalsIgnoreCase(course.getLevel());
+    }
+
+    /** Every word typed must appear in the title, teacher, category or description. */
+    private boolean matchesSearch(Course course) {
+        if (searchText.isEmpty()) {
+            return true;
+        }
+
+        String haystack = (safe(course.getTitle()) + " " + safe(course.getTeacherName()) + " "
+                + safe(course.getCategory()) + " " + safe(course.getDescription()))
+                .toLowerCase(Locale.ROOT);
+
+        for (String word : searchText.toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (!word.isEmpty() && !haystack.contains(word)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static String safe(String text) {
+        return text == null ? "" : text;
+    }
+
+    private boolean isFiltering() {
+        return !searchText.isEmpty() || levelFilter != null;
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager)
+                requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null && edtSearch != null) {
+            imm.hideSoftInputFromWindow(edtSearch.getWindowToken(), 0);
+        }
+        if (edtSearch != null) {
+            edtSearch.clearFocus();
+        }
+    }
+
+    // ---------- Loading courses ----------
 
     private void loadCourses() {
 
@@ -113,7 +253,12 @@ public class BrowseFragment extends Fragment
                         a.getCreatedAt() != null ? a.getCreatedAt() : 0L
                 ));
 
-                showCourses(courses);
+                allCourses.clear();
+                allCourses.addAll(courses);
+                coursesLoaded = true;
+
+                // Keep the student's search when courses change live
+                applyFilters();
             }
 
             @Override
@@ -131,30 +276,48 @@ public class BrowseFragment extends Fragment
         coursesRef.addValueEventListener(coursesListener);
     }
 
+    // ---------- Screen states ----------
+
     private void showLoading() {
 
         progressBrowse.setVisibility(View.VISIBLE);
         recyclerBrowse.setVisibility(View.GONE);
         layoutEmpty.setVisibility(View.GONE);
+        layoutNoResults.setVisibility(View.GONE);
         layoutError.setVisibility(View.GONE);
+        txtResultCount.setVisibility(View.GONE);
     }
 
-    private void showCourses(List<Course> courses) {
+    private void showResults(List<Course> results) {
 
         progressBrowse.setVisibility(View.GONE);
         layoutError.setVisibility(View.GONE);
 
-        adapter.setCourses(courses);
+        adapter.setCourses(results);
 
-        boolean empty = courses.isEmpty();
+        boolean noCoursesAtAll = allCourses.isEmpty();
+        boolean noMatches = !noCoursesAtAll && results.isEmpty();
 
-        layoutEmpty.setVisibility(
-                empty ? View.VISIBLE : View.GONE
-        );
+        layoutEmpty.setVisibility(noCoursesAtAll ? View.VISIBLE : View.GONE);
+        layoutNoResults.setVisibility(noMatches ? View.VISIBLE : View.GONE);
+        recyclerBrowse.setVisibility(results.isEmpty() ? View.GONE : View.VISIBLE);
 
-        recyclerBrowse.setVisibility(
-                empty ? View.GONE : View.VISIBLE
-        );
+        if (noMatches) {
+            txtNoResults.setText(searchText.isEmpty()
+                    ? "No " + levelFilter + " courses yet"
+                    : "No courses match \"" + searchText + "\"");
+        }
+
+        // "8 courses" or, while searching, "3 of 8 courses"
+        if (noCoursesAtAll) {
+            txtResultCount.setVisibility(View.GONE);
+        } else {
+            txtResultCount.setVisibility(View.VISIBLE);
+            String noun = allCourses.size() == 1 ? " course" : " courses";
+            txtResultCount.setText(isFiltering()
+                    ? results.size() + " of " + allCourses.size() + noun
+                    : allCourses.size() + noun);
+        }
     }
 
     private void showError(String message) {
@@ -162,6 +325,8 @@ public class BrowseFragment extends Fragment
         progressBrowse.setVisibility(View.GONE);
         recyclerBrowse.setVisibility(View.GONE);
         layoutEmpty.setVisibility(View.GONE);
+        layoutNoResults.setVisibility(View.GONE);
+        txtResultCount.setVisibility(View.GONE);
 
         layoutError.setVisibility(View.VISIBLE);
         txtBrowseError.setText(message);
@@ -174,6 +339,8 @@ public class BrowseFragment extends Fragment
         if (!isAdded() || course == null || course.getCourseId() == null) {
             return;
         }
+
+        hideKeyboard();
 
         Intent intent = new Intent(
                 requireContext(),
@@ -196,12 +363,22 @@ public class BrowseFragment extends Fragment
         }
 
         coursesListener = null;
+        coursesLoaded = false;
+        allCourses.clear();
+        searchText = "";
+        levelFilter = null;
         recyclerBrowse = null;
         layoutEmpty = null;
         layoutError = null;
+        layoutNoResults = null;
         progressBrowse = null;
         txtBrowseError = null;
+        txtResultCount = null;
+        txtNoResults = null;
         btnRetryBrowse = null;
+        btnClearSearch = null;
+        edtSearch = null;
+        chipGroupLevel = null;
         adapter = null;
 
         super.onDestroyView();
