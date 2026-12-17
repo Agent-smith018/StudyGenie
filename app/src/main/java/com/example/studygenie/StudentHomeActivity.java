@@ -14,14 +14,11 @@ import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
-import com.google.android.material.badge.BadgeDrawable;
 import com.stripe.android.PaymentConfiguration;
 
 /**
@@ -29,12 +26,12 @@ import com.stripe.android.PaymentConfiguration;
  * US-05: Log out from the top bar.
  * US-11 (Smit) adds BottomNavigationView + fragments.
  * US-15: Cart badge shows how many items are in the cart.
+ * US-21: "Learning" tab with the student's purchased courses.
  */
 public class StudentHomeActivity extends AppCompatActivity {
 
     private static final String KEY_SELECTED_TAB = "selected_tab";
 
-    private MaterialToolbar toolbar;
     private BottomNavigationView bottomNav;
 
     // US-15: cart badge
@@ -52,8 +49,8 @@ public class StudentHomeActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_student_home);
-        //Stripe initialization
 
+        // Stripe initialization (Smit, US-16)
         PaymentConfiguration.init(
                 getApplicationContext(),
                 StripeConfig.PUBLISHABLE_KEY
@@ -79,7 +76,7 @@ public class StudentHomeActivity extends AppCompatActivity {
             bottomNav.setSelectedItemId(savedTab);
         }
 
-// US-15: keep the Cart badge up to date
+        // US-15: keep the Cart badge up to date
         listenToCartCount(user.getUid());
     }
 
@@ -90,7 +87,10 @@ public class StudentHomeActivity extends AppCompatActivity {
         if (itemId == R.id.nav_my_learning) {
             fragment = new MyLearningFragment();
             title = "My Learning";
-        } else if (itemId == R.id.nav_cart) { else if (itemId == R.id.nav_orders) {
+        } else if (itemId == R.id.nav_cart) {
+            fragment = new CartFragment();
+            title = "Cart";
+        } else if (itemId == R.id.nav_orders) {
             fragment = new OrdersFragment();
             title = "Orders";
         } else if (itemId == R.id.nav_student_profile) {
