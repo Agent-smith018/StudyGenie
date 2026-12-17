@@ -1,6 +1,6 @@
-
 package com.example.studygenie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,10 +28,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 /*
  * US-25: Improve the Orders screen with loading, empty and error states.
  * Existing functionality: Display the student's orders, newest first.
+ * US-19: Order history shows the courses in each order (tap = open the course)
+ *        and a summary of how many orders and how much was spent.
  */
 public class OrdersFragment extends Fragment {
 
@@ -39,6 +42,7 @@ public class OrdersFragment extends Fragment {
     private LinearLayout layoutEmptyOrders, layoutOrdersError;
     private ProgressBar progressOrders;
     private TextView txtOrdersError;
+    private TextView tvOrdersSubtitle; // US-19
     private Button btnRetryOrders;
 
     private OrderAdapter orderAdapter;
@@ -69,6 +73,7 @@ public class OrdersFragment extends Fragment {
 
         // Connect Java variables to the existing XML views.
         rvOrders = view.findViewById(R.id.rvOrders);
+        tvOrdersSubtitle = view.findViewById(R.id.tvOrdersSubtitle);
         layoutEmptyOrders = view.findViewById(R.id.layoutEmptyOrders);
         progressOrders = view.findViewById(R.id.progressOrders);
 
@@ -81,7 +86,8 @@ public class OrdersFragment extends Fragment {
         rvOrders.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         // Create the adapter using the existing order list.
-        orderAdapter = new OrderAdapter(orderList);
+        // US-19: tapping a course inside an order opens its details
+        orderAdapter = new OrderAdapter(orderList, this::openCourse);
         rvOrders.setAdapter(orderAdapter);
 
         // Allow the student to retry if Firebase cannot load their orders.
@@ -169,6 +175,9 @@ public class OrdersFragment extends Fragment {
                 // Notify RecyclerView that its data has changed.
                 orderAdapter.notifyDataSetChanged();
 
+                // US-19: summary under the title
+                updateSummary();
+
                 // Display either the orders list or the empty state.
                 if (orderList.isEmpty()) {
                     showEmpty();
@@ -192,6 +201,39 @@ public class OrdersFragment extends Fragment {
 
         // Attach the listener to Firebase.
         ordersReference.addValueEventListener(ordersListener);
+    }
+
+    // US-19: "3 orders • CAD $120.00 spent"
+    private void updateSummary() {
+        if (tvOrdersSubtitle == null) {
+            return;
+        }
+        if (orderList.isEmpty()) {
+            tvOrdersSubtitle.setText("Your purchased courses and payment history");
+            return;
+        }
+        double total = 0;
+        int courses = 0;
+        for (Order order : orderList) {
+            total += order.getTotalCad();
+            courses += order.getItemList().size();
+        }
+        String text = orderList.size() + (orderList.size() == 1 ? " order" : " orders");
+        if (courses > 0) {
+            text += "  \u2022  " + courses + (courses == 1 ? " course" : " courses");
+        }
+        text += String.format(Locale.CANADA, "  \u2022  CAD $%.2f spent", total);
+        tvOrdersSubtitle.setText(text);
+    }
+
+    // US-19: open a purchased course (shows "Already purchased" + Study with AI)
+    private void openCourse(OrderItem item) {
+        if (!isAdded()) {
+            return;
+        }
+        Intent intent = new Intent(requireContext(), CourseDetailsActivity.class);
+        intent.putExtra(Course.EXTRA_COURSE_ID, item.getCourseId());
+        startActivity(intent);
     }
 
     // US-25: Display loading while Firebase retrieves the orders.
@@ -244,6 +286,7 @@ public class OrdersFragment extends Fragment {
         layoutOrdersError = null;
         progressOrders = null;
         txtOrdersError = null;
+        tvOrdersSubtitle = null;
         btnRetryOrders = null;
         orderAdapter = null;
 
