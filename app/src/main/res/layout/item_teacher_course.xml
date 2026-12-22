@@ -1,24 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="2dp"
-    app:strokeWidth="0dp">
+    android:layout_marginBottom="14dp"
+    app:cardBackgroundColor="@color/surface_white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border_default"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="18dp">
 
+        <!-- Course title and price are displayed together at the top. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
@@ -28,7 +32,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="#111827"
+                android:textColor="@color/text_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 tools:text="Java for Beginners" />
@@ -38,57 +42,73 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:textColor="#4F46E5"
-                android:textSize="17sp"
+                android:background="@drawable/teacher_price_background"
+                android:paddingStart="10dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="7dp"
+                android:textColor="@color/teacher_on_container"
+                android:textSize="14sp"
                 android:textStyle="bold"
                 tools:text="$29.99" />
+
         </LinearLayout>
 
+        <!-- Category and difficulty level are shown as supporting information. -->
         <TextView
             android:id="@+id/txtCourseMeta"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="#64748B"
+            android:layout_marginTop="9dp"
+            android:textColor="@color/teacher_primary"
             android:textSize="13sp"
+            android:textStyle="bold"
             tools:text="Programming • Beginner" />
 
+        <!-- Course description is limited to two lines for consistent card height. -->
         <TextView
             android:id="@+id/txtCourseDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:ellipsize="end"
+            android:lineSpacingExtra="3dp"
             android:maxLines="2"
-            android:textColor="#334155"
+            android:textColor="@color/text_secondary"
             android:textSize="14sp"
             tools:text="Learn variables, loops and classes step by step." />
 
+        <!-- Edit and Delete actions remain connected to the existing adapter. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="end"
+            android:layout_marginTop="16dp"
+            android:gravity="end|center_vertical"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnEditCourse"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="44dp"
+                android:minWidth="88dp"
                 android:text="Edit"
                 android:textAllCaps="false"
-                android:textColor="#4F46E5" />
+                android:textColor="@color/teacher_primary"
+                app:strokeColor="@color/teacher_primary" />
 
             <Button
                 android:id="@+id/btnDeleteCourse"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="44dp"
                 android:layout_marginStart="8dp"
                 android:text="Delete"
                 android:textAllCaps="false"
                 android:textColor="#DC2626" />
+
         </LinearLayout>
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

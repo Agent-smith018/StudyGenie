@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardBackgroundColor="#FFFFFF"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="2dp"
-    app:strokeWidth="0dp">
+    app:cardBackgroundColor="@color/surface_white"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border_default"
+    app:strokeWidth="1dp">
 
+    <!-- Course information, price and remove action. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,6 +20,7 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
+        <!-- Course title and teacher information. -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -29,8 +33,8 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="#111827"
-                android:textSize="17sp"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp"
                 android:textStyle="bold"
                 tools:text="Java for Beginners" />
 
@@ -38,22 +42,24 @@
                 android:id="@+id/txtCartTeacher"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="#64748B"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 tools:text="by Smit Prajapati" />
         </LinearLayout>
 
+        <!-- Course price uses the selected display currency. -->
         <TextView
             android:id="@+id/txtCartPrice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:textColor="#059669"
-            android:textSize="17sp"
+            android:layout_marginStart="10dp"
+            android:textColor="@color/student_primary"
+            android:textSize="16sp"
             android:textStyle="bold"
             tools:text="$29.99" />
 
+        <!-- Existing remove action handled by CartAdapter. -->
         <ImageButton
             android:id="@+id/btnCartRemove"
             android:layout_width="40dp"
@@ -61,7 +67,10 @@
             android:layout_marginStart="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Remove from cart"
+            android:padding="9dp"
             android:src="@android:drawable/ic_menu_delete"
-            android:tint="#DC2626" />
+            android:textColor="#DC2626" />
+
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

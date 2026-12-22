@@ -1,12 +1,14 @@
 package com.example.studygenie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,16 +28,27 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
+/*
+ * US-25: Improve the Orders screen with loading, empty and error states.
+ * Existing functionality: Display the student's orders, newest first.
+ * US-19: Order history shows the courses in each order (tap = open the course)
+ *        and a summary of how many orders and how much was spent.
+ */
 public class OrdersFragment extends Fragment {
+
     private RecyclerView rvOrders;
-    private LinearLayout layoutEmptyOrders;
+    private LinearLayout layoutEmptyOrders, layoutOrdersError;
     private ProgressBar progressOrders;
+    private TextView txtOrdersError;
+    private TextView tvOrdersSubtitle; // US-19
+    private Button btnRetryOrders;
 
     private OrderAdapter orderAdapter;
     private final List<Order> orderList = new ArrayList<>();
 
-    // Firebase listener reference, used to remove the listener when needed.
+    // Keep Firebase references so the listener can be removed safely.
     private DatabaseReference ordersReference;
     private ValueEventListener ordersListener;
 
@@ -58,17 +71,27 @@ public class OrdersFragment extends Fragment {
                 false
         );
 
-        // Connect Java variables to the XML views.
+        // Connect Java variables to the existing XML views.
         rvOrders = view.findViewById(R.id.rvOrders);
+        tvOrdersSubtitle = view.findViewById(R.id.tvOrdersSubtitle);
         layoutEmptyOrders = view.findViewById(R.id.layoutEmptyOrders);
         progressOrders = view.findViewById(R.id.progressOrders);
+
+        // Connect the new error-state views added for US-25.
+        layoutOrdersError = view.findViewById(R.id.layoutOrdersError);
+        txtOrdersError = view.findViewById(R.id.txtOrdersError);
+        btnRetryOrders = view.findViewById(R.id.btnRetryOrders);
 
         // Configure the RecyclerView to display vertical order cards.
         rvOrders.setLayoutManager(new LinearLayoutManager(requireContext()));
 
-        // Create the adapter using the order list.
-        orderAdapter = new OrderAdapter(orderList);
+        // Create the adapter using the existing order list.
+        // US-19: tapping a course inside an order opens its details
+        orderAdapter = new OrderAdapter(orderList, this::openCourse);
         rvOrders.setAdapter(orderAdapter);
+
+        // Allow the student to retry if Firebase cannot load their orders.
+        btnRetryOrders.setOnClickListener(v -> loadStudentOrders());
 
         // Retrieve the student's orders from Firebase.
         loadStudentOrders();
@@ -79,23 +102,23 @@ public class OrdersFragment extends Fragment {
     // Retrieve orders belonging to the currently authenticated student.
     private void loadStudentOrders() {
 
+        // Remove an existing listener before retrying to prevent duplicates.
+        if (ordersReference != null && ordersListener != null) {
+            ordersReference.removeEventListener(ordersListener);
+            ordersListener = null;
+        }
+
         // Get the current Firebase user.
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
 
-        // Stop if nobody is signed in.
+        // Show an error state when nobody is signed in.
         if (user == null) {
-
-            progressOrders.setVisibility(View.GONE);
-            layoutEmptyOrders.setVisibility(View.VISIBLE);
-            rvOrders.setVisibility(View.GONE);
-
+            showError("Please log in to view your orders.");
             return;
         }
 
         // Show the loading indicator while Firebase retrieves orders.
-        progressOrders.setVisibility(View.VISIBLE);
-        layoutEmptyOrders.setVisibility(View.GONE);
-        rvOrders.setVisibility(View.GONE);
+        showLoading();
 
         // Reference only this student's orders.
         ordersReference = FirebaseDatabase.getInstance()
@@ -107,6 +130,11 @@ public class OrdersFragment extends Fragment {
 
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+
+                // Ignore callbacks if the Fragment's view has been destroyed.
+                if (!isAdded() || getView() == null) {
+                    return;
+                }
 
                 // Clear the previous list before loading fresh data.
                 orderList.clear();
@@ -147,37 +175,27 @@ public class OrdersFragment extends Fragment {
                 // Notify RecyclerView that its data has changed.
                 orderAdapter.notifyDataSetChanged();
 
-                // Hide the loading indicator.
-                progressOrders.setVisibility(View.GONE);
+                // US-19: summary under the title
+                updateSummary();
 
                 // Display either the orders list or the empty state.
                 if (orderList.isEmpty()) {
-
-                    rvOrders.setVisibility(View.GONE);
-                    layoutEmptyOrders.setVisibility(View.VISIBLE);
-
+                    showEmpty();
                 } else {
-
-                    rvOrders.setVisibility(View.VISIBLE);
-                    layoutEmptyOrders.setVisibility(View.GONE);
+                    showOrders();
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
 
-                // Hide the loading indicator if Firebase returns an error.
-                if (!isAdded()) {
+                // Ignore callbacks if the Fragment's view is no longer available.
+                if (!isAdded() || getView() == null) {
                     return;
                 }
 
-                progressOrders.setVisibility(View.GONE);
-
-                Toast.makeText(
-                        requireContext(),
-                        "Unable to load orders: " + error.getMessage(),
-                        Toast.LENGTH_LONG
-                ).show();
+                // Show a retry option instead of only displaying a Toast.
+                showError("Unable to load orders. Please try again.");
             }
         };
 
@@ -185,16 +203,93 @@ public class OrdersFragment extends Fragment {
         ordersReference.addValueEventListener(ordersListener);
     }
 
+    // US-19: "3 orders • CAD $120.00 spent"
+    private void updateSummary() {
+        if (tvOrdersSubtitle == null) {
+            return;
+        }
+        if (orderList.isEmpty()) {
+            tvOrdersSubtitle.setText("Your purchased courses and payment history");
+            return;
+        }
+        double total = 0;
+        int courses = 0;
+        for (Order order : orderList) {
+            total += order.getTotalCad();
+            courses += order.getItemList().size();
+        }
+        String text = orderList.size() + (orderList.size() == 1 ? " order" : " orders");
+        if (courses > 0) {
+            text += "  \u2022  " + courses + (courses == 1 ? " course" : " courses");
+        }
+        text += String.format(Locale.CANADA, "  \u2022  CAD $%.2f spent", total);
+        tvOrdersSubtitle.setText(text);
+    }
+
+    // US-19: open a purchased course (shows "Already purchased" + Study with AI)
+    private void openCourse(OrderItem item) {
+        if (!isAdded()) {
+            return;
+        }
+        Intent intent = new Intent(requireContext(), CourseDetailsActivity.class);
+        intent.putExtra(Course.EXTRA_COURSE_ID, item.getCourseId());
+        startActivity(intent);
+    }
+
+    // US-25: Display loading while Firebase retrieves the orders.
+    private void showLoading() {
+        progressOrders.setVisibility(View.VISIBLE);
+        rvOrders.setVisibility(View.GONE);
+        layoutEmptyOrders.setVisibility(View.GONE);
+        layoutOrdersError.setVisibility(View.GONE);
+    }
+
+    // Display the RecyclerView after orders load successfully.
+    private void showOrders() {
+        progressOrders.setVisibility(View.GONE);
+        layoutOrdersError.setVisibility(View.GONE);
+        layoutEmptyOrders.setVisibility(View.GONE);
+        rvOrders.setVisibility(View.VISIBLE);
+    }
+
+    // Display the empty message when Firebase returns no orders.
+    private void showEmpty() {
+        progressOrders.setVisibility(View.GONE);
+        layoutOrdersError.setVisibility(View.GONE);
+        rvOrders.setVisibility(View.GONE);
+        layoutEmptyOrders.setVisibility(View.VISIBLE);
+    }
+
+    // US-25: Display an error message and allow the student to retry.
+    private void showError(String message) {
+        progressOrders.setVisibility(View.GONE);
+        rvOrders.setVisibility(View.GONE);
+        layoutEmptyOrders.setVisibility(View.GONE);
+
+        txtOrdersError.setText(message);
+        layoutOrdersError.setVisibility(View.VISIBLE);
+    }
+
     @Override
     public void onDestroyView() {
-
 
         // Remove the Firebase listener to avoid memory leaks.
         if (ordersReference != null && ordersListener != null) {
             ordersReference.removeEventListener(ordersListener);
         }
 
+        ordersListener = null;
+
+        // Release references to views belonging to the destroyed Fragment view.
+        rvOrders = null;
+        layoutEmptyOrders = null;
+        layoutOrdersError = null;
+        progressOrders = null;
+        txtOrdersError = null;
+        tvOrdersSubtitle = null;
+        btnRetryOrders = null;
+        orderAdapter = null;
+
         super.onDestroyView();
     }
-
 }

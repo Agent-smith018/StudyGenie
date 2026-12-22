@@ -2,8 +2,10 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
 
-    <solid android:color="#FFFFFF" />
+    <!-- White surface creates contrast with the splash background. -->
+    <solid android:color="@color/surface_white" />
 
+    <!-- Rounded logo container. -->
     <corners android:radius="24dp" />
 
 </shape>
